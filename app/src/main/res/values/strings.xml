@@ -213,4 +213,51 @@
     <string name="history_status_active">Идёт</string>
     <string name="history_status_finished">Завершено</string>
     <string name="history_report_share_title">Выгрузить ведомость</string>
+
+    <!-- Клиент студента: главный экран, подключение и тестирование -->
+    <string name="student_connect_exam">Подключиться к экзамену</string>
+    <string name="student_open_test_file">Открыть файл теста</string>
+    <string name="student_recent_tests_title">Недавние тесты для самоподготовки</string>
+    <string name="student_recent_tests_empty">Откройте файл теста, чтобы тренироваться дома без ограничений</string>
+    <string name="student_import_error">Не удалось открыть выбранный файл</string>
+
+    <string name="join_screen_title">Подключение к экзамену</string>
+    <string name="join_scan_qr_button">Сканировать QR</string>
+    <string name="join_hide_qr_button">Скрыть камеру</string>
+    <string name="join_discovered_title">Найдено рядом в Wi-Fi</string>
+    <string name="join_discovered_searching">Поиск открытых занятий…</string>
+    <string name="join_full_name_label">Фамилия и имя</string>
+    <string name="join_group_label">Группа</string>
+    <string name="join_code_label">Код</string>
+    <string name="join_address_label">Адрес занятия</string>
+    <string name="join_error_fields">Заполните фамилию и имя, группу, адрес и код</string>
+    <string name="join_error_camera_denied">Нужен доступ к камере для сканирования QR</string>
+    <string name="join_connecting">Подключаемся…</string>
+
+    <string name="runner_progress">Вопрос %1$d из %2$d</string>
+    <string name="runner_next">Далее</string>
+    <string name="runner_previous">Назад</string>
+    <string name="runner_check">Проверить</string>
+    <string name="runner_finish">Завершить</string>
+    <string name="runner_submit">Отправить</string>
+    <string name="runner_text_hint">Введите ответ</string>
+    <string name="runner_number_hint">Введите число</string>
+    <string name="runner_matching_hint">Выберите соответствие</string>
+    <string name="runner_check_correct">Верно</string>
+    <string name="runner_check_incorrect">Неверно</string>
+    <string name="runner_reference_answer">Правильный ответ: %1$s</string>
+    <string name="runner_exit_confirm_title">Выйти из экзамена?</string>
+    <string name="runner_exit_confirm_message">Текущие ответы будут отправлены преподавателю.</string>
+    <string name="runner_zoom_close">Закрыть</string>
+    <string name="runner_submitting">Отправляем ответы…</string>
+
+    <string name="result_screen_title">Результат</string>
+    <string name="result_grade_label">Оценка: %1$d</string>
+    <string name="result_points_label">Набрано баллов: %1$d из %2$d (%3$.0f%%)</string>
+    <string name="result_queued_title">Ответы сохранены</string>
+    <string name="result_queued_message">Связь с аудиторией временно потеряна. Ответы и журнал попытки отправятся преподавателю автоматически, как только появится сеть.</string>
+    <string name="result_mistakes_title">Разбор ошибок</string>
+    <string name="result_no_mistakes">Ошибок нет, все ответы верны</string>
+    <string name="result_your_answer">Ваш ответ: %1$s</string>
+    <string name="result_done">Готово</string>
 </resources>

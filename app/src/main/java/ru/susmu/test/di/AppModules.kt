@@ -1,12 +1,14 @@
 package ru.susmu.test.di
 
 import org.koin.android.ext.koin.androidContext
+import org.koin.androidx.workmanager.dsl.worker
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import ru.susmu.test.core.ai.AiAssistant
 import ru.susmu.test.core.ai.NoOpAiAssistant
-import ru.susmu.test.core.client.LocalTestClient
 import ru.susmu.test.core.client.NsdDiscoveryManager
+import ru.susmu.test.core.client.PendingSubmissionWorker
+import ru.susmu.test.core.client.StudentApiClient
 import ru.susmu.test.core.engine.AnswerChecker
 import ru.susmu.test.core.engine.NumberAnswerMatcher
 import ru.susmu.test.core.engine.QuestionValidator
@@ -29,7 +31,11 @@ import ru.susmu.test.feature.editor.library.TestLibraryViewModel
 import ru.susmu.test.feature.editor.questionedit.QuestionEditViewModel
 import ru.susmu.test.feature.editor.testeditor.TestEditorViewModel
 import ru.susmu.test.feature.role.RoleSelectionViewModel
+import ru.susmu.test.feature.student.ActiveStudentSessionHolder
 import ru.susmu.test.feature.student.StudentHomeViewModel
+import ru.susmu.test.feature.student.join.JoinExamViewModel
+import ru.susmu.test.feature.student.runner.TestRunnerViewModel
+import ru.susmu.test.feature.student.security.ExamSecurityManager
 
 val coreEngineModule = module {
     single { RussianSnowballStemmer() }
@@ -59,8 +65,9 @@ val coreNetworkModule = module {
             webAssetProvider = get()
         )
     }
-    single { LocalTestClient(json = get()) }
+    single { StudentApiClient(json = get()) }
     single { NsdDiscoveryManager(context = androidContext()) }
+    worker { PendingSubmissionWorker(appContext = get(), params = get()) }
 }
 
 val coreAiModule = module {
@@ -70,9 +77,40 @@ val coreAiModule = module {
 val featureModule = module {
     single { PendingImportHolder() }
     single { SessionReportExporter() }
+    single { ExamSecurityManager() }
+    single { ActiveStudentSessionHolder() }
 
     viewModel { RoleSelectionViewModel(teacherPinStore = get()) }
-    viewModel { StudentHomeViewModel(nsdDiscoveryManager = get(), testClient = get()) }
+
+    viewModel {
+        StudentHomeViewModel(
+            context = androidContext(),
+            testRepository = get(),
+            archiveManager = get(),
+            mediaStorage = get(),
+            questionValidator = get(),
+            sessionHolder = get()
+        )
+    }
+    viewModel {
+        JoinExamViewModel(
+            context = androidContext(),
+            nsdDiscoveryManager = get(),
+            apiClient = get(),
+            sessionHolder = get()
+        )
+    }
+    viewModel {
+        TestRunnerViewModel(
+            context = androidContext(),
+            sessionHolder = get(),
+            apiClient = get(),
+            answerChecker = get(),
+            testGrader = get(),
+            json = get()
+        )
+    }
+
     viewModel { (conductTestId: String?) ->
         AdminHomeViewModel(
             initialConductTestId = conductTestId,

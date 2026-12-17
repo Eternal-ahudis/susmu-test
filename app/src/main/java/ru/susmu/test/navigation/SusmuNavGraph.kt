@@ -2,12 +2,16 @@ package ru.susmu.test.navigation
 
 import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import org.koin.compose.koinInject
 import ru.susmu.test.feature.admin.AdminHomeScreen
 import ru.susmu.test.feature.admin.dashboard.HostDashboardScreen
 import ru.susmu.test.feature.admin.history.SessionHistoryScreen
@@ -16,11 +20,18 @@ import ru.susmu.test.feature.editor.library.TestLibraryScreen
 import ru.susmu.test.feature.editor.questionedit.QuestionEditScreen
 import ru.susmu.test.feature.editor.testeditor.TestEditorScreen
 import ru.susmu.test.feature.role.RoleSelectionScreen
+import ru.susmu.test.feature.student.ActiveStudentSessionHolder
 import ru.susmu.test.feature.student.StudentHomeScreen
+import ru.susmu.test.feature.student.join.JoinExamScreen
+import ru.susmu.test.feature.student.result.TestResultScreen
+import ru.susmu.test.feature.student.runner.TestRunnerScreen
 
 object Routes {
     const val ROLE_SELECTION = "role_selection"
     const val STUDENT_HOME = "student_home"
+    const val STUDENT_JOIN = "student_join"
+    const val STUDENT_RUNNER = "student_runner"
+    const val STUDENT_RESULT = "student_result"
     const val ADMIN_HOME = "admin_home?conductTestId={conductTestId}"
     const val HOST_DASHBOARD = "host_dashboard"
     const val SESSION_HISTORY = "session_history"
@@ -51,8 +62,19 @@ object Routes {
 
 @Composable
 fun SusmuNavGraph(
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
+    studentSessionHolder: ActiveStudentSessionHolder = koinInject()
 ) {
+    val pendingExternalUri by studentSessionHolder.pendingExternalMtestUri.collectAsStateWithLifecycle()
+
+    LaunchedEffect(pendingExternalUri) {
+        if (pendingExternalUri != null && navController.currentDestination?.route != Routes.STUDENT_HOME) {
+            navController.navigate(Routes.STUDENT_HOME) {
+                launchSingleTop = true
+            }
+        }
+    }
+
     NavHost(
         navController = navController,
         startDestination = Routes.ROLE_SELECTION
@@ -65,7 +87,39 @@ fun SusmuNavGraph(
         }
         composable(Routes.STUDENT_HOME) {
             StudentHomeScreen(
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onConnectExam = { navController.navigate(Routes.STUDENT_JOIN) },
+                onStartPracticeRunner = {
+                    navController.navigate(Routes.STUDENT_RUNNER) {
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
+        composable(Routes.STUDENT_JOIN) {
+            JoinExamScreen(
+                onBack = { navController.popBackStack() },
+                onConnected = {
+                    navController.navigate(Routes.STUDENT_RUNNER) {
+                        popUpTo(Routes.STUDENT_JOIN) { inclusive = true }
+                    }
+                }
+            )
+        }
+        composable(Routes.STUDENT_RUNNER) {
+            TestRunnerScreen(
+                onFinished = {
+                    navController.navigate(Routes.STUDENT_RESULT) {
+                        popUpTo(Routes.STUDENT_RUNNER) { inclusive = true }
+                    }
+                }
+            )
+        }
+        composable(Routes.STUDENT_RESULT) {
+            TestResultScreen(
+                onDone = {
+                    navController.popBackStack(Routes.STUDENT_HOME, inclusive = false)
+                }
             )
         }
         composable(
