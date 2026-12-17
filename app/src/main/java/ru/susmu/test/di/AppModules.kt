@@ -13,7 +13,11 @@ import ru.susmu.test.core.engine.QuestionValidator
 import ru.susmu.test.core.engine.RussianSnowballStemmer
 import ru.susmu.test.core.engine.TestGrader
 import ru.susmu.test.core.engine.TextAnswerMatcher
+import ru.susmu.test.core.server.AndroidWebAssetProvider
+import ru.susmu.test.core.server.ExamSessionController
 import ru.susmu.test.core.server.LocalTestServer
+import ru.susmu.test.core.server.NsdServiceRegistrar
+import ru.susmu.test.core.server.WebAssetProvider
 import ru.susmu.test.core.storage.di.storageModule
 import ru.susmu.test.feature.admin.AdminHomeViewModel
 import ru.susmu.test.feature.editor.PendingImportHolder
@@ -34,7 +38,24 @@ val coreEngineModule = module {
 }
 
 val coreNetworkModule = module {
-    single { LocalTestServer(json = get()) }
+    single<WebAssetProvider> { AndroidWebAssetProvider(context = androidContext()) }
+    single { NsdServiceRegistrar(context = androidContext()) }
+    single {
+        ExamSessionController(
+            questionValidator = get(),
+            testGrader = get(),
+            testRepository = get(),
+            sessionRepository = get(),
+            json = get()
+        )
+    }
+    single {
+        LocalTestServer(
+            controller = get(),
+            json = get(),
+            webAssetProvider = get()
+        )
+    }
     single { LocalTestClient(json = get()) }
     single { NsdDiscoveryManager(context = androidContext()) }
 }

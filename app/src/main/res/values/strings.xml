@@ -151,4 +151,9 @@
     <string name="question_edit_explanation_label">Пояснение (для свободного режима)</string>
     <string name="question_edit_delete_title">Удалить вопрос?</string>
     <string name="question_edit_delete_message">Этот вопрос будет удалён из теста.</string>
+
+    <!-- Уведомления локального хоста -->
+    <string name="host_notification_channel">Проведение тестирования</string>
+    <string name="host_notification_title">ЮУГМУ Тест</string>
+    <string name="host_notification_text">Идёт тестирование · Подключено: %1$d</string>
 </resources>

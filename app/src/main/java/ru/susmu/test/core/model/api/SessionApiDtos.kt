@@ -1,6 +1,7 @@
 package ru.susmu.test.core.model.api
 
 import kotlinx.serialization.Serializable
+import ru.susmu.test.core.model.ClientPlatform
 import ru.susmu.test.core.model.NumberRange
 import ru.susmu.test.core.model.Question
 import ru.susmu.test.core.model.QuestionType
@@ -21,6 +22,12 @@ data class ServerInfoDto(
     val port: Int = 8080
 )
 
+@Serializable
+data class ApiErrorDto(
+    val code: String,
+    val message: String
+)
+
 /**
  * Запрос студента на подключение к сессии (POST /api/v1/session/join).
  */
@@ -29,7 +36,9 @@ data class JoinSessionRequest(
     val studentName: String,
     val studentGroup: String,
     val deviceId: String,
-    val pinCode: String? = null
+    val pinCode: String? = null,
+    val clientPlatform: ClientPlatform = ClientPlatform.ANDROID_APK,
+    val attemptToken: String? = null
 )
 
 /**
@@ -39,6 +48,7 @@ data class JoinSessionRequest(
 data class JoinSessionResponse(
     val sessionId: String,
     val attemptId: String,
+    val attemptToken: String,
     val testId: String,
     val testTitle: String,
     val subject: String,
@@ -132,7 +142,8 @@ data class SubmitSessionRequest(
     val attemptId: String,
     val answers: List<SubmittedAnswerDto>,
     val violations: List<ViolationEvent> = emptyList(),
-    val submittedAt: Long = System.currentTimeMillis()
+    val submittedAt: Long = System.currentTimeMillis(),
+    val attemptToken: String? = null
 )
 
 /**

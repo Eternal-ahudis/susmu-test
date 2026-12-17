@@ -124,7 +124,8 @@ dependencies {
     // PDF text extraction
     implementation(libs.pdfbox.android)
 
-    // Unit Tests (JUnit 4 + JUnit 5 + Coroutines Test)
+    // Unit Tests (JUnit 4 + JUnit 5 + Coroutines Test + Ktor Test Host)
+    testImplementation(libs.ktor.server.test.host)
     testImplementation(libs.kxml2)
     testImplementation(libs.junit4)
     testImplementation(libs.junit.jupiter.api)
