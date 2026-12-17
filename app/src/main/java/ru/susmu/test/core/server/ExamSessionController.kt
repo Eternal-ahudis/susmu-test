@@ -37,6 +37,7 @@ import java.io.File
 import java.security.SecureRandom
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
@@ -72,7 +73,7 @@ class ExamSessionController(
         val joinedAt: Long,
         val issuedQuestions: List<Question>,
         val payload: StudentTestPayload,
-        val wsViolations: MutableList<ViolationEvent> = mutableListOf(),
+        val wsViolations: MutableList<ViolationEvent> = CopyOnWriteArrayList(),
         var lastResult: SubmitSessionResponse? = null
     )
 
