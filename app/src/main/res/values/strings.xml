@@ -4,7 +4,7 @@
     <string name="university_short_name">ЮУГМУ</string>
     <string name="university_full_name">Южно-Уральский государственный медицинский университет</string>
 
-    <!-- Навигация и статусы -->
+    <!-- Навигация и кнопки (1–2 слова, активный глагол) -->
     <string name="action_back">Назад</string>
     <string name="action_cancel">Отмена</string>
     <string name="action_enter">Войти</string>
@@ -14,6 +14,14 @@
     <string name="action_open">Открыть</string>
     <string name="action_scan">Сканировать</string>
     <string name="action_find">Найти</string>
+    <string name="action_create">Создать</string>
+    <string name="action_import">Импорт</string>
+    <string name="action_conduct">Провести</string>
+    <string name="action_practice_copy">Пробник</string>
+    <string name="action_export">Экспорт</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_add">Добавить</string>
+    <string name="action_more">Меню</string>
 
     <string name="status_ready">Готов</string>
     <string name="status_error">Ошибка</string>
@@ -51,10 +59,96 @@
     <string name="admin_session_active">Раздача теста включена</string>
     <string name="admin_session_idle">Раздача теста выключена</string>
     <string name="admin_tests_count">Доступно тестов: %1$d</string>
-    <string name="admin_editor_caption">Создание и редактирование вопросов</string>
+    <string name="admin_editor_caption">Создание, загрузка и редактирование тестов</string>
 
-    <!-- Экран редактора -->
-    <string name="editor_screen_title">Банк тестов</string>
-    <string name="editor_bank_title">Сохранённые тесты</string>
-    <string name="editor_bank_count">Всего тестов: %1$d. Загружайте готовые материалы и проверяйте вопросы перед занятием.</string>
+    <!-- Библиотека тестов -->
+    <string name="library_screen_title">Библиотека тестов</string>
+    <string name="library_empty_title">Пока нет тестов</string>
+    <string name="library_empty_subtitle">Создайте новый тест или загрузите готовый файл с устройства</string>
+    <string name="library_question_count">Вопросов: %1$d</string>
+    <string name="library_errors_count">Ошибок: %1$d</string>
+    <string name="library_create_dialog_title">Новый тест</string>
+    <string name="library_field_title">Название теста</string>
+    <string name="library_field_subject">Предмет</string>
+    <string name="library_default_title">Новый тест</string>
+    <string name="library_default_subject">Медицинская дисциплина</string>
+    <string name="library_delete_title">Удалить тест?</string>
+    <string name="library_delete_message">Тест «%1$s» и его вопросы будут удалены без возможности восстановления.</string>
+    <string name="library_export_title">Выберите формат выгрузки</string>
+    <string name="export_format_package">Пакет тестов ЮУГМУ</string>
+    <string name="export_format_moodle">Формат Moodle</string>
+    <string name="export_format_text">Текстовый документ</string>
+    <string name="library_practice_suffix">(пробник)</string>
+    <string name="library_practice_created">Пробный вариант сохранён</string>
+    <string name="library_export_done">Файл теста сохранён</string>
+
+    <!-- Предпросмотр импорта -->
+    <string name="import_preview_title">Проверка загруженного теста</string>
+    <string name="import_loading">Разбираем файл теста…</string>
+    <string name="import_found_count">Найдено вопросов: %1$d</string>
+    <string name="import_review_count">Требуют проверки: %1$d</string>
+    <string name="import_warnings_title">Обратите внимание</string>
+    <string name="import_ai_button">Разобрать через ИИ</string>
+    <string name="import_save_test">Сохранить тест</string>
+    <string name="import_error_title">Не удалось прочитать файл</string>
+    <string name="import_no_file">Файл для загрузки не выбран</string>
+
+    <!-- Редактор теста -->
+    <string name="test_editor_make_practice">Сделать пробник</string>
+    <string name="test_editor_tab_questions">Вопросы</string>
+    <string name="test_editor_tab_settings">Настройки</string>
+    <string name="test_editor_filter_errors">Только с ошибками (%1$d)</string>
+    <string name="test_editor_add_question">Добавить вопрос</string>
+    <string name="test_editor_no_questions">В этом тесте пока нет вопросов</string>
+    <string name="test_editor_no_invalid_questions">Ошибок в вопросах не найдено</string>
+    <string name="test_editor_question_number">Вопрос %1$d</string>
+    <string name="test_editor_time_minutes">Время на тест (минут)</string>
+    <string name="test_editor_question_limit">Сколько вопросов выдать студенту</string>
+    <string name="test_editor_limit_hint">Оставьте пустым, чтобы выдать все</string>
+    <string name="test_editor_shuffle_questions">Перемешивать вопросы</string>
+    <string name="test_editor_shuffle_answers">Перемешивать ответы</string>
+    <string name="test_editor_allow_typos">Прощать опечатки</string>
+    <string name="test_editor_use_rephrased">Менять формулировки вопросов</string>
+    <string name="test_editor_grade_scale_title">Шкала оценок (% правильных)</string>
+    <string name="test_editor_grade_5">На «5» от (%)</string>
+    <string name="test_editor_grade_4">На «4» от (%)</string>
+    <string name="test_editor_grade_3">На «3» от (%)</string>
+    <string name="test_editor_settings_saved">Настройки сохранены</string>
+
+    <!-- Редактор вопроса -->
+    <string name="question_edit_new_title">Новый вопрос</string>
+    <string name="question_edit_title">Редактирование вопроса</string>
+    <string name="question_edit_type_label">Тип вопроса</string>
+    <string name="question_type_single">Один ответ</string>
+    <string name="question_type_multiple">Несколько</string>
+    <string name="question_type_text">Вписать слово</string>
+    <string name="question_type_number">Число</string>
+    <string name="question_type_ordering">Порядок</string>
+    <string name="question_type_matching">Сопоставление</string>
+    <string name="question_edit_prompt_label">Формулировка вопроса</string>
+    <string name="question_edit_attach_photo">Прикрепить фото</string>
+    <string name="question_edit_remove_photo">Убрать</string>
+    <string name="question_edit_photo_attached">Изображение прикреплено</string>
+    <string name="question_edit_pool_label">Где показывать вопрос</string>
+    <string name="pool_both">Везде</string>
+    <string name="pool_exam">Экзамен</string>
+    <string name="pool_practice">Тренировка</string>
+    <string name="question_edit_points_label">Баллы</string>
+    <string name="question_edit_options_label">Варианты ответа</string>
+    <string name="question_edit_option_hint">Текст варианта</string>
+    <string name="question_edit_pin_bottom">Закрепить внизу</string>
+    <string name="question_edit_text_answers_label">Эталонный ответ (можно несколько с новой строки)</string>
+    <string name="question_edit_text_helper">Падежи и окончания учитываются автоматически</string>
+    <string name="question_edit_auto_synonyms_title">Авто-синонимы</string>
+    <string name="question_edit_auto_synonyms_hint">Дополнительные допустимые формулировки (по одной в строке)</string>
+    <string name="question_edit_number_min">От (или точное число)</string>
+    <string name="question_edit_number_max">До (необязательно)</string>
+    <string name="question_edit_ordering_label">Элементы в правильном порядке</string>
+    <string name="question_edit_ordering_hint">Элемент последовательности</string>
+    <string name="question_edit_matching_label">Пары соответствия</string>
+    <string name="question_edit_matching_left">Левая часть</string>
+    <string name="question_edit_matching_right">Правая часть</string>
+    <string name="question_edit_explanation_label">Пояснение (для свободного режима)</string>
+    <string name="question_edit_delete_title">Удалить вопрос?</string>
+    <string name="question_edit_delete_message">Этот вопрос будет удалён из теста.</string>
 </resources>
