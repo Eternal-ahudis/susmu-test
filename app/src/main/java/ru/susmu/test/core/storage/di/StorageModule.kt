@@ -6,14 +6,26 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 import ru.susmu.test.core.storage.MtestArchiveManager
 import ru.susmu.test.core.storage.db.SusmuDatabase
+import ru.susmu.test.core.storage.exporter.MoodleXmlExporter
+import ru.susmu.test.core.storage.exporter.TxtTestExporter
+import ru.susmu.test.core.storage.importer.AiFallbackTestParser
+import ru.susmu.test.core.storage.importer.CsvTestImporter
+import ru.susmu.test.core.storage.importer.DocxTestImporter
+import ru.susmu.test.core.storage.importer.HeuristicTextTestParser
 import ru.susmu.test.core.storage.importer.JsonTestImporter
-import ru.susmu.test.core.storage.importer.TestImporter
+import ru.susmu.test.core.storage.importer.MoodleXmlImporter
+import ru.susmu.test.core.storage.importer.MtestImporter
+import ru.susmu.test.core.storage.importer.NoOpAiFallbackTestParser
+import ru.susmu.test.core.storage.importer.PdfTestImporter
+import ru.susmu.test.core.storage.importer.TxtTestImporter
+import ru.susmu.test.core.storage.importer.UniversalTestImporter
 import ru.susmu.test.core.storage.mapper.StorageMappers
 import ru.susmu.test.core.storage.repository.SessionRepository
 import ru.susmu.test.core.storage.repository.TestRepository
 
 /**
- * Koin-модуль локального хранилища: JSON, Room БД, DAO, мапперы, упаковщик `.mtest` и репозитории.
+ * Koin-модуль локального хранилища: JSON, Room БД, DAO, мапперы, упаковщик `.mtest`,
+ * конвейер импорта, экспортёры и репозитории.
  */
 val storageModule = module {
     single {
@@ -41,7 +53,36 @@ val storageModule = module {
 
     single { StorageMappers(json = get()) }
     single { MtestArchiveManager(json = get()) }
-    single<TestImporter> { JsonTestImporter(json = get()) }
+
+    // Конвейер импорта и парсеры
+    single<AiFallbackTestParser> { NoOpAiFallbackTestParser() }
+    single { HeuristicTextTestParser(aiFallbackParser = get()) }
+    single { MtestImporter(archiveManager = get(), validator = get()) }
+    single { JsonTestImporter(json = get(), validator = get()) }
+    single { MoodleXmlImporter(validator = get()) }
+    single { CsvTestImporter(validator = get()) }
+    single { TxtTestImporter(heuristicParser = get(), validator = get()) }
+    single { DocxTestImporter(heuristicParser = get(), validator = get()) }
+    single { PdfTestImporter(heuristicParser = get(), validator = get()) }
+
+    single {
+        UniversalTestImporter(
+            importers = listOf(
+                get<MtestImporter>(),
+                get<JsonTestImporter>(),
+                get<MoodleXmlImporter>(),
+                get<CsvTestImporter>(),
+                get<DocxTestImporter>(),
+                get<PdfTestImporter>(),
+                get<TxtTestImporter>()
+            ),
+            validator = get()
+        )
+    }
+
+    // Экспортёры
+    single { MoodleXmlExporter() }
+    single { TxtTestExporter() }
 
     single {
         TestRepository(

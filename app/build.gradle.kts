@@ -121,7 +121,11 @@ dependencies {
     implementation(libs.androidx.camera.view)
     implementation(libs.mlkit.barcode.scanning)
 
+    // PDF text extraction
+    implementation(libs.pdfbox.android)
+
     // Unit Tests (JUnit 4 + JUnit 5 + Coroutines Test)
+    testImplementation(libs.kxml2)
     testImplementation(libs.junit4)
     testImplementation(libs.junit.jupiter.api)
     testRuntimeOnly(libs.junit.jupiter.engine)
