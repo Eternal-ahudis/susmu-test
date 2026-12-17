@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Чистый медицинский крест по центру на фирменной подложке #0C672F -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M47,29h14v18h18v14h-18v18h-14v-18h-18v-14h18z" />
+</vector>

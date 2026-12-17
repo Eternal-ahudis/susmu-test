@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!--
+        Разрешаем cleartext HTTP для локальной сети (LAN-сервер преподавателя).
+        В Android network_security_config <domain-config> не поддерживает IP-подсети/CIDR
+        (например, 192.168.0.0/16 или 10.0.0.0/8), а IP-адрес преподавателя в Wi-Fi
+        выдаётся динамически (DHCP / точка доступа), поэтому используется base-config.
+    -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
