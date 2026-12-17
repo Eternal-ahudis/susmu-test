@@ -37,15 +37,22 @@
 -keep class ru.susmu.test.core.storage.db.** { *; }
 -dontwarn androidx.room.**
 
-# Koin DI
+# Koin DI и ViewModel
 -keep class org.koin.** { *; }
 -keep class ru.susmu.test.di.** { *; }
+-keep class * extends androidx.lifecycle.ViewModel {
+    <init>(...);
+}
 -dontwarn org.koin.**
 
 # WorkManager
+-keep class * extends androidx.work.ListenableWorker {
+    public <init>(android.content.Context, androidx.work.WorkerParameters, ...);
+}
 -keep class * extends androidx.work.CoroutineWorker {
     public <init>(android.content.Context, androidx.work.WorkerParameters, ...);
 }
+-keep class ru.susmu.test.core.client.PendingSubmissionWorker { *; }
 
 # PdfBox-Android (PDF-импорт)
 -keep class com.tom_roush.pdfbox.** { *; }

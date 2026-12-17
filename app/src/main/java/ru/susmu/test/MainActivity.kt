@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import org.koin.android.ext.android.inject
+import org.koin.androidx.compose.KoinAndroidContext
 import ru.susmu.test.core.ui.theme.SusmuTheme
 import ru.susmu.test.feature.student.ActiveStudentSessionHolder
 import ru.susmu.test.feature.student.security.ExamSecurityManager
@@ -21,8 +22,10 @@ class MainActivity : ComponentActivity() {
         handleIncomingIntent(intent)
         enableEdgeToEdge()
         setContent {
-            SusmuTheme {
-                SusmuNavGraph()
+            KoinAndroidContext {
+                SusmuTheme {
+                    SusmuNavGraph()
+                }
             }
         }
     }

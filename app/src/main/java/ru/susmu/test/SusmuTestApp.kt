@@ -16,7 +16,9 @@ class SusmuTestApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        PDFBoxResourceLoader.init(applicationContext)
+        runCatching {
+            PDFBoxResourceLoader.init(applicationContext)
+        }
         startKoin {
             androidLogger(if (BuildConfig.DEBUG) Level.INFO else Level.ERROR)
             androidContext(this@SusmuTestApp)
