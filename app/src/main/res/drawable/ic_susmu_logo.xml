@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Монохромный белый знак ЮУГМУ: стилизованная основа U (Урал/Университет) + медицинский крест без градиентов, теней и обводок -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M21,6h6v7h7v6h-7v7h-6v-7h-7v-6h7z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M10,16h5v14c0,4.97 4.03,9 9,9s9,-4.03 9,-9V16h5v14c0,7.73 -6.27,14 -14,14S10,37.73 10,30V16z" />
+</vector>

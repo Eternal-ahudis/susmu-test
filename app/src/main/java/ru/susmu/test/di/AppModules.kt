@@ -40,7 +40,7 @@ val coreAiModule = module {
 }
 
 val featureModule = module {
-    viewModel { RoleSelectionViewModel() }
+    viewModel { RoleSelectionViewModel(teacherPinStore = get()) }
     viewModel { StudentHomeViewModel(nsdDiscoveryManager = get(), testClient = get()) }
     viewModel { AdminHomeViewModel(localTestServer = get(), testRepository = get()) }
     viewModel { EditorHomeViewModel(testRepository = get()) }

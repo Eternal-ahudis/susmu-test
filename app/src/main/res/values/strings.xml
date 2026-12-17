@@ -1,11 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ЮУГМУ Тест</string>
+    <string name="university_short_name">ЮУГМУ</string>
     <string name="university_full_name">Южно-Уральский государственный медицинский университет</string>
-    <string name="role_selection_title">Система локального тестирования</string>
+
+    <!-- Навигация и статусы -->
+    <string name="action_back">Назад</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_enter">Войти</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_start">Начать</string>
+    <string name="action_stop">Остановить</string>
+    <string name="action_open">Открыть</string>
+    <string name="action_scan">Сканировать</string>
+    <string name="action_find">Найти</string>
+
+    <string name="status_ready">Готов</string>
+    <string name="status_error">Ошибка</string>
+    <string name="status_review">Проверить</string>
+
+    <!-- Экран выбора роли -->
+    <string name="role_selection_title">Тестирование в аудитории</string>
     <string name="role_selection_subtitle">Выберите режим работы на этом устройстве</string>
-    <string name="role_student_title">Студент</string>
-    <string name="role_student_desc">Подключение к локальному серверу преподавателя по QR-коду или Wi-Fi</string>
-    <string name="role_teacher_title">Преподаватель</string>
-    <string name="role_teacher_desc">Запуск встроенного сервера тестирования и управление банком .mtest</string>
+    <string name="role_student_title">Я студент</string>
+    <string name="role_student_desc">Пройдите тест на занятии со своего телефона или планшета</string>
+    <string name="role_teacher_title">Я преподаватель</string>
+    <string name="role_teacher_desc">Проводите тестирование в аудитории и проверяйте результаты</string>
+    <string name="role_teacher_pin_hint">Вход защищён PIN-кодом</string>
+
+    <!-- Диалог PIN-кода преподавателя -->
+    <string name="pin_setup_title">Задайте PIN-код</string>
+    <string name="pin_setup_subtitle">Придумайте 4 цифры для защиты режима преподавателя</string>
+    <string name="pin_verify_title">Вход для преподавателя</string>
+    <string name="pin_verify_subtitle">Введите 4-значный PIN-код</string>
+    <string name="pin_field_label">4 цифры</string>
+    <string name="pin_confirm_field_label">Повторите PIN-код</string>
+    <string name="pin_error_length">Введите ровно 4 цифры</string>
+    <string name="pin_error_mismatch">Коды не совпадают</string>
+    <string name="pin_error_wrong">Неверный PIN-код</string>
+
+    <!-- Экран студента -->
+    <string name="student_screen_title">Режим студента</string>
+    <string name="student_connect_title">Подключение к занятию</string>
+    <string name="student_connect_ready">Подключитесь к раздаче преподавателя по QR-коду или через поиск в аудитории</string>
+    <string name="student_scan_caption">Наведите камеру на QR-код преподавателя</string>
+    <string name="student_find_caption">Поиск открытого тестирования в вашей сети Wi-Fi</string>
+
+    <!-- Экран преподавателя -->
+    <string name="admin_screen_title">Кабинет преподавателя</string>
+    <string name="admin_session_active">Раздача теста включена</string>
+    <string name="admin_session_idle">Раздача теста выключена</string>
+    <string name="admin_tests_count">Доступно тестов: %1$d</string>
+    <string name="admin_editor_caption">Создание и редактирование вопросов</string>
+
+    <!-- Экран редактора -->
+    <string name="editor_screen_title">Банк тестов</string>
+    <string name="editor_bank_title">Сохранённые тесты</string>
+    <string name="editor_bank_count">Всего тестов: %1$d. Загружайте готовые материалы и проверяйте вопросы перед занятием.</string>
 </resources>

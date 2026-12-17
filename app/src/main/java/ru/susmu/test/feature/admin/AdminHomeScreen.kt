@@ -2,30 +2,36 @@ package ru.susmu.test.feature.admin
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.EditNote
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
+import ru.susmu.test.R
+import ru.susmu.test.core.ui.components.StatusBadge
+import ru.susmu.test.core.ui.components.SusmuCard
+import ru.susmu.test.core.ui.components.SusmuPrimaryButton
+import ru.susmu.test.core.ui.components.SusmuSecondaryButton
+import ru.susmu.test.core.ui.components.SusmuStatus
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,14 +43,18 @@ fun AdminHomeScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Режим преподавателя") },
+                title = { Text(stringResource(R.string.admin_screen_title)) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                ),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Назад"
+                            contentDescription = stringResource(R.string.action_back)
                         )
                     }
                 }
@@ -58,46 +68,48 @@ fun AdminHomeScreen(
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+            SusmuCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (uiState.isServerRunning) {
-                            "Локальный сервер запущен (порт 8080)"
-                        } else {
-                            "Локальный сервер остановлен"
-                        },
-                        style = MaterialTheme.typography.titleMedium
+                        text = stringResource(
+                            if (uiState.isServerRunning) R.string.admin_session_active else R.string.admin_session_idle
+                        ),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.weight(1f)
                     )
-                    Text(
-                        text = "Тестов в локальной базе: ${uiState.savedTestsCount}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    StatusBadge(
+                        status = if (uiState.isServerRunning) SusmuStatus.READY else SusmuStatus.REVIEW
                     )
                 }
-            }
-
-            Button(
-                onClick = viewModel::toggleServer,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(
-                    imageVector = if (uiState.isServerRunning) Icons.Default.Stop else Icons.Default.PlayArrow,
-                    contentDescription = null
-                )
+                Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    if (uiState.isServerRunning) "  Остановить сервер" else "  Запустить локальный сервер"
+                    text = stringResource(R.string.admin_tests_count, uiState.savedTestsCount),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
-            OutlinedButton(
-                onClick = onOpenEditor,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(Icons.Default.EditNote, contentDescription = null)
-                Text("  Редактор тестов (.mtest)")
+            SusmuPrimaryButton(
+                text = stringResource(
+                    if (uiState.isServerRunning) R.string.action_stop else R.string.action_start
+                ),
+                onClick = viewModel::toggleServer
+            )
+
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = stringResource(R.string.admin_editor_caption),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                SusmuSecondaryButton(
+                    text = stringResource(R.string.action_open),
+                    onClick = onOpenEditor
+                )
             }
         }
     }

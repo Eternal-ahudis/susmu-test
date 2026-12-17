@@ -9,8 +9,7 @@ import ru.susmu.test.core.client.LocalTestClient
 import ru.susmu.test.core.client.NsdDiscoveryManager
 
 data class StudentHomeUiState(
-    val discoveredServers: List<DiscoveredServer> = emptyList(),
-    val statusMessage: String = "Готово к поиску сервера преподавателя в локальной сети"
+    val discoveredServers: List<DiscoveredServer> = emptyList()
 )
 
 class StudentHomeViewModel(

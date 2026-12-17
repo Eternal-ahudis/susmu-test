@@ -5,47 +5,66 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 
 private val LightColorScheme = lightColorScheme(
     primary = SusmuGreen,
-    onPrimary = Color.White,
-    primaryContainer = SusmuGreenLight,
-    onPrimaryContainer = SusmuGreenDark,
+    onPrimary = SusmuOnPrimary,
+    primaryContainer = SusmuPrimaryContainer,
+    onPrimaryContainer = SusmuOnPrimaryContainer,
     secondary = SusmuGraphite,
-    onSecondary = Color.White,
-    secondaryContainer = SusmuPatternGray,
-    onSecondaryContainer = SusmuGraphite,
+    onSecondary = SusmuOnSecondary,
+    secondaryContainer = SusmuSecondaryContainer,
+    onSecondaryContainer = SusmuOnSecondaryContainer,
     background = SusmuBackgroundLight,
-    onBackground = SusmuGraphite,
+    onBackground = SusmuOnSurfaceLight,
     surface = SusmuSurfaceLight,
-    onSurface = SusmuGraphite,
+    onSurface = SusmuOnSurfaceLight,
+    surfaceContainerLowest = SusmuSurfaceContainerLowestLight,
     surfaceVariant = SusmuSurfaceVariantLight,
-    onSurfaceVariant = Color(0xFF414942),
+    onSurfaceVariant = SusmuOnSurfaceVariantLight,
     outline = SusmuOutlineLight,
-    error = SusmuError,
-    onError = SusmuOnError
+    outlineVariant = SusmuOutlineVariantLight,
+    error = SusmuErrorLight,
+    onError = SusmuOnErrorLight,
+    errorContainer = SusmuErrorContainerLight,
+    onErrorContainer = SusmuOnErrorContainerLight
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = SusmuGreenDarkTheme,
-    onPrimary = SusmuOnGreenDarkTheme,
-    primaryContainer = SusmuGreenContainerDark,
-    onPrimaryContainer = SusmuGreenLight,
-    secondary = SusmuPatternGray,
-    onSecondary = SusmuGraphite,
-    secondaryContainer = SusmuSurfaceVariantDark,
-    onSecondaryContainer = SusmuPatternGray,
+    primary = SusmuGreenDark,
+    onPrimary = SusmuOnPrimaryDark,
+    primaryContainer = SusmuPrimaryContainerDark,
+    onPrimaryContainer = SusmuOnPrimaryContainerDark,
+    secondary = SusmuSecondaryDark,
+    onSecondary = SusmuOnSecondaryDark,
+    secondaryContainer = SusmuSecondaryContainerDark,
+    onSecondaryContainer = SusmuOnSecondaryContainerDark,
     background = SusmuBackgroundDark,
-    onBackground = Color(0xFFE3E7E3),
+    onBackground = SusmuOnSurfaceDark,
     surface = SusmuSurfaceDark,
-    onSurface = Color(0xFFE3E7E3),
+    onSurface = SusmuOnSurfaceDark,
+    surfaceContainerLowest = SusmuSurfaceContainerLowestDark,
     surfaceVariant = SusmuSurfaceVariantDark,
-    onSurfaceVariant = Color(0xFFC1C9C2),
+    onSurfaceVariant = SusmuOnSurfaceVariantDark,
     outline = SusmuOutlineDark,
-    error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005)
+    outlineVariant = SusmuOutlineVariantDark,
+    error = SusmuErrorDark,
+    onError = SusmuOnErrorDark,
+    errorContainer = SusmuErrorContainerDark,
+    onErrorContainer = SusmuOnErrorContainerDark
 )
+
+val LocalSusmuSemanticColors = staticCompositionLocalOf { LightSusmuSemanticColors }
+
+object SusmuThemeTokens {
+    val semanticColors: SusmuSemanticColors
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalSusmuSemanticColors.current
+}
 
 @Composable
 fun SusmuTheme(
@@ -53,10 +72,13 @@ fun SusmuTheme(
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    val semanticColors = if (darkTheme) DarkSusmuSemanticColors else LightSusmuSemanticColors
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = SusmuTypography,
-        content = content
-    )
+    CompositionLocalProvider(LocalSusmuSemanticColors provides semanticColors) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = SusmuTypography,
+            content = content
+        )
+    }
 }

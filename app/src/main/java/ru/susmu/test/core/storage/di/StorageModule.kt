@@ -5,6 +5,8 @@ import kotlinx.serialization.json.Json
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 import ru.susmu.test.core.storage.MtestArchiveManager
+import ru.susmu.test.core.storage.SharedPreferencesTeacherPinStore
+import ru.susmu.test.core.storage.TeacherPinStore
 import ru.susmu.test.core.storage.db.SusmuDatabase
 import ru.susmu.test.core.storage.exporter.MoodleXmlExporter
 import ru.susmu.test.core.storage.exporter.TxtTestExporter
@@ -53,6 +55,7 @@ val storageModule = module {
 
     single { StorageMappers(json = get()) }
     single { MtestArchiveManager(json = get()) }
+    single<TeacherPinStore> { SharedPreferencesTeacherPinStore(context = androidContext()) }
 
     // Конвейер импорта и парсеры
     single<AiFallbackTestParser> { NoOpAiFallbackTestParser() }
