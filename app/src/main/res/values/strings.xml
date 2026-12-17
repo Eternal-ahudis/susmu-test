@@ -156,4 +156,61 @@
     <string name="host_notification_channel">Проведение тестирования</string>
     <string name="host_notification_title">ЮУГМУ Тест</string>
     <string name="host_notification_text">Идёт тестирование · Подключено: %1$d</string>
+
+    <!-- Кабинет преподавателя, запуск сессии, дашборд и история -->
+    <string name="admin_active_session_banner">Идёт занятие: %1$s</string>
+    <string name="admin_library_button">Библиотека</string>
+    <string name="admin_history_button">История</string>
+    <string name="admin_library_caption">Создавайте и загружайте тесты</string>
+    <string name="admin_history_caption">Прошлые занятия и выгрузка ведомостей</string>
+    <string name="admin_select_test_title">Выберите тест для занятия</string>
+    <string name="admin_no_tests">Нет сохранённых тестов. Откройте библиотеку и добавьте первый тест.</string>
+
+    <string name="session_setup_title">Настройка занятия</string>
+    <string name="session_setup_broken_warning">В тесте %1$d вопросов без правильного ответа</string>
+    <string name="session_setup_fix">Исправить</string>
+    <string name="session_setup_skip_and_start">Пропустить битые и начать</string>
+    <string name="session_setup_mode_label">Режим проведения</string>
+    <string name="session_mode_exam">Экзамен</string>
+    <string name="session_mode_free">Свободный</string>
+    <string name="session_setup_open_access">Открыть доступ</string>
+
+    <string name="dashboard_show_qr">Показать QR</string>
+    <string name="dashboard_hide_qr">Скрыть QR</string>
+    <string name="dashboard_finish">Завершить</string>
+    <string name="dashboard_finish_confirm_title">Завершить тестирование?</string>
+    <string name="dashboard_finish_confirm_message">Доступ для студентов будет закрыт, а незавершённые попытки остановятся.</string>
+    <string name="dashboard_pin_label">Код для входа</string>
+    <string name="dashboard_qr_preparing">Готовим адрес подключения…</string>
+    <string name="dashboard_summary_connected">Подключено: %1$d</string>
+    <string name="dashboard_summary_submitted">Сдали: %1$d</string>
+    <string name="dashboard_summary_violations">Нарушения: %1$d</string>
+    <string name="dashboard_report_button">Ведомость</string>
+    <string name="dashboard_students_empty">Студенты ещё не подключились. Покажите QR-код или назовите 4-значный код.</string>
+    <string name="dashboard_device_app">Приложение</string>
+    <string name="dashboard_device_browser">Браузер</string>
+    <string name="dashboard_progress">Отвечено: %1$d из %2$d</string>
+    <string name="dashboard_score_grade">Баллы: %1$d/%2$d · Оценка %3$d</string>
+    <string name="dashboard_violations_badge">Нарушения: %1$d</string>
+
+    <string name="student_detail_force_finish">Завершить досрочно</string>
+    <string name="student_detail_violations_title">Хронология нарушений</string>
+    <string name="student_detail_no_violations">Нарушений не зафиксировано</string>
+    <string name="student_detail_disputed_title">Спорные ответы</string>
+    <string name="student_detail_reference_label">Эталон: %1$s</string>
+    <string name="student_detail_answer_label">Ответ студента: %1$s</string>
+    <string name="student_detail_accept">Засчитать</string>
+    <string name="student_detail_reject">Отклонить</string>
+    <string name="violation_timeline_entry">%1$s · Вопрос %2$d · %3$s</string>
+    <string name="violation_app_backgrounded">Свернул приложение</string>
+    <string name="violation_focus_lost">Покинул экран</string>
+    <string name="violation_pin_exited">Вышел из закрепления</string>
+    <string name="violation_screen_off">Выключил экран</string>
+    <string name="violation_tab_switched">Переключил вкладку</string>
+
+    <string name="history_screen_title">История сессий</string>
+    <string name="history_empty">Проведённых занятий пока нет</string>
+    <string name="history_status_active">Идёт</string>
+    <string name="history_status_finished">Завершено</string>
+    <string name="history_report_share_title">Выгрузить ведомость</string>
 </resources>

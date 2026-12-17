@@ -9,6 +9,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import ru.susmu.test.feature.admin.AdminHomeScreen
+import ru.susmu.test.feature.admin.dashboard.HostDashboardScreen
+import ru.susmu.test.feature.admin.history.SessionHistoryScreen
 import ru.susmu.test.feature.editor.importpreview.ImportPreviewScreen
 import ru.susmu.test.feature.editor.library.TestLibraryScreen
 import ru.susmu.test.feature.editor.questionedit.QuestionEditScreen
@@ -19,11 +21,21 @@ import ru.susmu.test.feature.student.StudentHomeScreen
 object Routes {
     const val ROLE_SELECTION = "role_selection"
     const val STUDENT_HOME = "student_home"
-    const val ADMIN_HOME = "admin_home"
+    const val ADMIN_HOME = "admin_home?conductTestId={conductTestId}"
+    const val HOST_DASHBOARD = "host_dashboard"
+    const val SESSION_HISTORY = "session_history"
     const val EDITOR_LIBRARY = "editor_library"
     const val IMPORT_PREVIEW = "import_preview"
     const val TEST_EDITOR = "test_editor/{testId}"
     const val QUESTION_EDIT = "question_edit/{testId}?questionId={questionId}"
+
+    fun adminHome(conductTestId: String? = null): String {
+        return if (conductTestId != null) {
+            "admin_home?conductTestId=${Uri.encode(conductTestId)}"
+        } else {
+            "admin_home"
+        }
+    }
 
     fun testEditor(testId: String): String = "test_editor/${Uri.encode(testId)}"
 
@@ -48,7 +60,7 @@ fun SusmuNavGraph(
         composable(Routes.ROLE_SELECTION) {
             RoleSelectionScreen(
                 onSelectStudent = { navController.navigate(Routes.STUDENT_HOME) },
-                onSelectTeacher = { navController.navigate(Routes.ADMIN_HOME) }
+                onSelectTeacher = { navController.navigate(Routes.adminHome()) }
             )
         }
         composable(Routes.STUDENT_HOME) {
@@ -56,17 +68,46 @@ fun SusmuNavGraph(
                 onBack = { navController.popBackStack() }
             )
         }
-        composable(Routes.ADMIN_HOME) {
+        composable(
+            route = Routes.ADMIN_HOME,
+            arguments = listOf(
+                navArgument("conductTestId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) { entry ->
+            val conductTestId = entry.arguments?.getString("conductTestId")
             AdminHomeScreen(
+                conductTestId = conductTestId,
                 onBack = { navController.popBackStack() },
-                onOpenEditor = { navController.navigate(Routes.EDITOR_LIBRARY) }
+                onOpenLibrary = { navController.navigate(Routes.EDITOR_LIBRARY) },
+                onOpenHistory = { navController.navigate(Routes.SESSION_HISTORY) },
+                onOpenDashboard = { navController.navigate(Routes.HOST_DASHBOARD) },
+                onFixTestErrors = { testId -> navController.navigate(Routes.testEditor(testId)) }
+            )
+        }
+        composable(Routes.HOST_DASHBOARD) {
+            HostDashboardScreen(
+                onBack = { navController.popBackStack() },
+                onFinished = { navController.popBackStack() }
+            )
+        }
+        composable(Routes.SESSION_HISTORY) {
+            SessionHistoryScreen(
+                onBack = { navController.popBackStack() }
             )
         }
         composable(Routes.EDITOR_LIBRARY) {
             TestLibraryScreen(
                 onBack = { navController.popBackStack() },
                 onOpenTest = { testId -> navController.navigate(Routes.testEditor(testId)) },
-                onConductTest = { navController.popBackStack(Routes.ADMIN_HOME, inclusive = false) },
+                onConductTest = { testId ->
+                    navController.navigate(Routes.adminHome(testId)) {
+                        popUpTo(Routes.ADMIN_HOME) { inclusive = true }
+                    }
+                },
                 onOpenImportPreview = { navController.navigate(Routes.IMPORT_PREVIEW) }
             )
         }

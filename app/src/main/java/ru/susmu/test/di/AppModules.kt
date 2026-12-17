@@ -20,6 +20,9 @@ import ru.susmu.test.core.server.NsdServiceRegistrar
 import ru.susmu.test.core.server.WebAssetProvider
 import ru.susmu.test.core.storage.di.storageModule
 import ru.susmu.test.feature.admin.AdminHomeViewModel
+import ru.susmu.test.feature.admin.dashboard.HostDashboardViewModel
+import ru.susmu.test.feature.admin.history.SessionHistoryViewModel
+import ru.susmu.test.feature.admin.report.SessionReportExporter
 import ru.susmu.test.feature.editor.PendingImportHolder
 import ru.susmu.test.feature.editor.importpreview.ImportPreviewViewModel
 import ru.susmu.test.feature.editor.library.TestLibraryViewModel
@@ -66,10 +69,31 @@ val coreAiModule = module {
 
 val featureModule = module {
     single { PendingImportHolder() }
+    single { SessionReportExporter() }
 
     viewModel { RoleSelectionViewModel(teacherPinStore = get()) }
     viewModel { StudentHomeViewModel(nsdDiscoveryManager = get(), testClient = get()) }
-    viewModel { AdminHomeViewModel(localTestServer = get(), testRepository = get()) }
+    viewModel { (conductTestId: String?) ->
+        AdminHomeViewModel(
+            initialConductTestId = conductTestId,
+            examSessionController = get(),
+            testRepository = get()
+        )
+    }
+    viewModel {
+        HostDashboardViewModel(
+            controller = get(),
+            sessionRepository = get(),
+            reportExporter = get()
+        )
+    }
+    viewModel {
+        SessionHistoryViewModel(
+            sessionRepository = get(),
+            testRepository = get(),
+            reportExporter = get()
+        )
+    }
 
     viewModel {
         TestLibraryViewModel(

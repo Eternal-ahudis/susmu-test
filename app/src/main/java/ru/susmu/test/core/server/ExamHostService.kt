@@ -25,6 +25,7 @@ import kotlinx.coroutines.runBlocking
 import org.koin.android.ext.android.inject
 import ru.susmu.test.MainActivity
 import ru.susmu.test.R
+import ru.susmu.test.core.model.TestMode
 import ru.susmu.test.core.storage.TestMediaStorage
 import ru.susmu.test.core.storage.repository.TestRepository
 
@@ -61,25 +62,32 @@ class ExamHostService : Service() {
 
             ACTION_START -> {
                 val testId = intent.getStringExtra(EXTRA_TEST_ID)
+                val modeOverride = intent.getStringExtra(EXTRA_MODE)
+                    ?.let { runCatching { TestMode.valueOf(it) }.getOrNull() }
                 if (testId.isNullOrBlank()) {
                     stopHosting()
                     return START_NOT_STICKY
                 }
                 startForegroundWithCount(connectedCount = 0)
-                startHosting(testId)
+                startHosting(testId, modeOverride)
             }
         }
         return START_NOT_STICKY
     }
 
-    private fun startHosting(testId: String) {
+    private fun startHosting(testId: String, modeOverride: TestMode?) {
         acquireLocks()
 
         serviceScope.launch {
-            val test = testRepository.getTestDocument(testId)
-            if (test == null) {
+            val loadedTest = testRepository.getTestDocument(testId)
+            if (loadedTest == null) {
                 stopHosting()
                 return@launch
+            }
+            val test = if (modeOverride != null) {
+                loadedTest.copy(settings = loadedTest.settings.copy(mode = modeOverride))
+            } else {
+                loadedTest
             }
 
             val boundPort = localTestServer.start()
@@ -227,15 +235,17 @@ class ExamHostService : Service() {
         const val ACTION_START = "ru.susmu.test.action.START_EXAM_HOST"
         const val ACTION_STOP = "ru.susmu.test.action.STOP_EXAM_HOST"
         const val EXTRA_TEST_ID = "extra_test_id"
+        const val EXTRA_MODE = "extra_mode"
 
         private const val CHANNEL_ID = "susmu_exam_host_channel"
         private const val NOTIFICATION_ID = 1001
         private const val MAX_WAKE_LOCK_MS = 4 * 60 * 60 * 1000L
 
-        fun startIntent(context: Context, testId: String): Intent =
+        fun startIntent(context: Context, testId: String, mode: TestMode? = null): Intent =
             Intent(context, ExamHostService::class.java).apply {
                 action = ACTION_START
                 putExtra(EXTRA_TEST_ID, testId)
+                if (mode != null) putExtra(EXTRA_MODE, mode.name)
             }
 
         fun stopIntent(context: Context): Intent =

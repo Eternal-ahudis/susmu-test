@@ -35,7 +35,8 @@ class AnswerChecker(
                 isCorrect = false,
                 earnedPoints = 0,
                 maxPoints = maxPoints,
-                matchReason = "Ответ не дан"
+                matchReason = "Ответ не дан",
+                questionText = question.text
             )
         }
 
@@ -64,7 +65,7 @@ class AnswerChecker(
                 )
             }
 
-            QuestionType.TEXT_INPUT -> {
+                QuestionType.TEXT_INPUT -> {
                 val textResult = textMatcher.match(
                     studentInput = answer.textAnswer.orEmpty(),
                     correctAnswers = question.correctTextAnswers,
@@ -78,7 +79,9 @@ class AnswerChecker(
                     maxPoints = maxPoints,
                     needsManualReview = textResult.needsManualReview,
                     matchReason = textResult.matchType.name,
-                    matchedReference = textResult.matchedReference
+                    matchedReference = textResult.matchedReference ?: question.correctTextAnswers.firstOrNull(),
+                    questionText = question.text,
+                    studentAnswer = answer.textAnswer
                 )
             }
 

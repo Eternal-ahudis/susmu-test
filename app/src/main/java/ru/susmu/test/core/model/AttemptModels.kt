@@ -60,7 +60,9 @@ data class QuestionCheckResult(
     val maxPoints: Int,
     val needsManualReview: Boolean = false,
     val matchReason: String = "",
-    val matchedReference: String? = null
+    val matchedReference: String? = null,
+    val questionText: String = "",
+    val studentAnswer: String? = null
 )
 
 /**
