@@ -1,16 +1,198 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ЮУГМУ Тест — Локальное тестирование</title>
-    <link rel="stylesheet" href="/assets/style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0C672F">
+    <meta name="format-detection" content="telephone=no">
+    <title>ЮУГМУ · Тестирование</title>
+    <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    <main class="card">
-        <div class="badge">ЮУГМУ</div>
-        <h1>Локальное тестирование в аудитории</h1>
-        <p>Веб-клиент для iOS и браузера готов к подключению. Введите код сессии от преподавателя.</p>
+    <header class="brand-header" role="banner">
+        <div class="brand-header-inner">
+            <div class="brand-logo-wrap" aria-hidden="true">
+                <svg class="brand-logo" viewBox="0 0 48 48" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path fill="#FFFFFF" d="M21 6h6v7h7v6h-7v7h-6v-7h-7v-6h7z" />
+                    <path fill="#FFFFFF" d="M10 16h5v14c0 4.97 4.03 9 9 9s9-4.03 9-9V16h5v14c0 7.73-6.27 14-14 14S10 37.73 10 30V16z" />
+                </svg>
+            </div>
+            <div class="brand-title-block">
+                <div class="brand-kicker">ЮУГМУ</div>
+                <h1 class="brand-title" id="headerTitle">Тестирование в аудитории</h1>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-main" id="appRoot">
+        <!-- Экран 1: Подключение -->
+        <section id="viewJoin" class="view">
+            <div id="pendingRetryBanner" class="card banner banner-warning hidden" role="status">
+                <p class="banner-text">Найдены неотправленные ответы. Отправьте их при восстановлении связи.</p>
+                <button type="button" id="btnRetryPendingGlobal" class="btn btn-primary">Повторить отправку</button>
+            </div>
+
+            <div class="card">
+                <h2 class="section-title">Вход в тестирование</h2>
+                <p class="section-subtitle">Укажите фамилию, имя, номер группы и код доступа, который показал преподаватель.</p>
+
+                <form id="joinForm" novalidate>
+                    <div class="field-group">
+                        <label class="field-label" for="inputName">Фамилия и имя</label>
+                        <input
+                            id="inputName"
+                            class="text-input"
+                            type="text"
+                            name="studentName"
+                            autocomplete="name"
+                            placeholder="Иванов Иван"
+                            required
+                        >
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="inputGroup">Группа</label>
+                        <input
+                            id="inputGroup"
+                            class="text-input"
+                            type="text"
+                            name="studentGroup"
+                            placeholder="201"
+                            required
+                        >
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="inputPin">Код</label>
+                        <input
+                            id="inputPin"
+                            class="text-input text-input-pin"
+                            type="text"
+                            inputmode="numeric"
+                            pattern="[0-9]*"
+                            maxlength="6"
+                            placeholder="0000"
+                            required
+                        >
+                    </div>
+
+                    <div id="joinError" class="inline-alert inline-alert-error hidden" role="alert"></div>
+
+                    <button type="submit" id="btnJoin" class="btn btn-primary btn-full">Начать</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Экран 2: Прохождение теста -->
+        <section id="viewRunner" class="view hidden">
+            <div class="runner-topbar card">
+                <div class="runner-meta">
+                    <div>
+                        <div class="runner-test-title" id="runnerTestTitle"></div>
+                        <div class="runner-counters">
+                            <span id="runnerProgressLabel">Вопрос 1 из 1</span>
+                            <span class="dot-sep" aria-hidden="true">·</span>
+                            <span id="runnerModeBadge" class="badge badge-success">Экзамен</span>
+                        </div>
+                    </div>
+                    <div id="runnerTimer" class="timer-pill hidden" aria-live="polite">00:00</div>
+                </div>
+                <div class="progress-track" aria-hidden="true">
+                    <div id="runnerProgressBar" class="progress-fill" style="width: 0%"></div>
+                </div>
+                <div id="questionDots" class="question-dots" aria-label="Навигация по вопросам"></div>
+            </div>
+
+            <div id="examWarningToast" class="card banner banner-warning hidden" role="alert">
+                <p id="examWarningText" class="banner-text"></p>
+            </div>
+
+            <article class="card question-card">
+                <div class="question-header">
+                    <span class="question-num" id="questionNumLabel">Вопрос 1</span>
+                    <span class="question-points" id="questionPointsLabel">1 балл</span>
+                </div>
+
+                <h2 class="question-text" id="questionText"></h2>
+
+                <div id="questionMediaWrap" class="question-media-wrap hidden">
+                    <img id="questionMediaImg" class="question-media-img" alt="Иллюстрация к вопросу">
+                    <button type="button" id="btnZoomImage" class="btn-link-subtle">Увеличить</button>
+                </div>
+
+                <div id="questionAnswerArea" class="answer-area"></div>
+
+                <div id="freeFeedbackBox" class="feedback-box hidden" role="status">
+                    <div class="feedback-title" id="freeFeedbackTitle"></div>
+                    <div class="feedback-correct hidden" id="freeFeedbackCorrect"></div>
+                    <div class="feedback-explanation hidden" id="freeFeedbackExplanation"></div>
+                </div>
+            </article>
+
+            <div class="runner-actions">
+                <button type="button" id="btnPrev" class="btn btn-secondary">Назад</button>
+                <button type="button" id="btnCheckFree" class="btn btn-secondary hidden">Проверить</button>
+                <button type="button" id="btnNext" class="btn btn-primary">Далее</button>
+                <button type="button" id="btnFinishEarly" class="btn btn-secondary hidden">Завершить</button>
+            </div>
+        </section>
+
+        <!-- Экран 3: Результат -->
+        <section id="viewResult" class="view hidden">
+            <div id="resultOfflineCard" class="card banner banner-warning hidden" role="alert">
+                <h2 class="banner-heading">Нет связи с аудиторией</h2>
+                <p class="banner-text">Ваши ответы надёжно сохранены на устройстве. Нажмите кнопку ниже, когда подключение восстановится.</p>
+                <div id="resultRetryError" class="inline-alert inline-alert-error hidden"></div>
+                <button type="button" id="btnRetrySubmit" class="btn btn-primary btn-full">Повторить отправку</button>
+            </div>
+
+            <div id="resultSummaryCard" class="card result-card hidden">
+                <div class="result-top">
+                    <span id="resultStatusBadge" class="badge badge-success">Зачёт</span>
+                    <span id="resultManualBadge" class="badge badge-warning hidden">Проверить</span>
+                </div>
+
+                <div class="result-grade-row">
+                    <div class="result-grade-circle" id="resultGradeBox">5</div>
+                    <div>
+                        <div class="result-score-line" id="resultScoreLine">0 из 0 баллов</div>
+                        <div class="result-percent-line" id="resultPercentLine">0%</div>
+                    </div>
+                </div>
+
+                <p class="result-student-meta" id="resultStudentMeta"></p>
+                <p id="resultManualHint" class="section-subtitle hidden">Часть открытых ответов отмечена для дополнительной проверки преподавателем.</p>
+
+                <button type="button" id="btnDone" class="btn btn-secondary btn-full">Выйти</button>
+            </div>
+
+            <div id="resultReviewSection" class="review-section hidden">
+                <h3 class="section-title">Разбор ответов</h3>
+                <div id="resultReviewList" class="review-list"></div>
+            </div>
+        </section>
     </main>
+
+    <!-- Модальное окно подтверждения завершения -->
+    <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="modal-card card">
+            <h2 class="section-title" id="confirmTitle">Завершить тестирование?</h2>
+            <p class="section-subtitle" id="confirmMessage"></p>
+            <div class="modal-actions">
+                <button type="button" id="btnConfirmCancel" class="btn btn-secondary">Отмена</button>
+                <button type="button" id="btnConfirmSubmit" class="btn btn-primary">Отправить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно просмотра изображения -->
+    <div id="imageModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Просмотр изображения">
+        <div class="image-modal-inner">
+            <img id="modalZoomImg" class="modal-zoom-img" alt="Изображение в полном размере">
+            <button type="button" id="btnCloseImageModal" class="btn btn-primary">Закрыть</button>
+        </div>
+    </div>
+
+    <script src="/app.js"></script>
 </body>
 </html>

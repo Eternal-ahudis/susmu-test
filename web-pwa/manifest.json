@@ -1,0 +1,26 @@
+{
+  "name": "ЮУГМУ · Тесты",
+  "short_name": "ЮУГМУ Тесты",
+  "description": "Самоподготовка к тестированию ЮУГМУ без подключения к сети",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F6F8F7",
+  "theme_color": "#0C672F",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

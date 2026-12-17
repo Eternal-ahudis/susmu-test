@@ -212,7 +212,12 @@ class ExamServerIntegrationTest {
                 controller = controller,
                 json = json,
                 webAssetProvider = WebAssetProvider { path ->
-                    if (path == "index.html") "<html>ЮУГМУ Тест</html>".toByteArray() else null
+                    when (path) {
+                        "index.html" -> "<html>ЮУГМУ Тест</html>".toByteArray()
+                        "styles.css" -> ":root { --primary: #0C672F; }".toByteArray()
+                        "app.js" -> "console.log('susmu');".toByteArray()
+                        else -> null
+                    }
                 }
             )
         }
@@ -222,10 +227,12 @@ class ExamServerIntegrationTest {
             install(ClientWebSockets)
         }
 
-        // 0. Проверка веб-заглушки
+        // 0. Проверка веб-клиента и статики
         val rootResp = http.get("/")
         assertEquals(HttpStatusCode.OK, rootResp.status)
         assertTrue(rootResp.bodyAsText().contains("ЮУГМУ Тест"))
+        assertEquals(HttpStatusCode.OK, http.get("/styles.css").status)
+        assertEquals(HttpStatusCode.OK, http.get("/app.js").status)
 
         // 1. Неверный PIN -> 403
         val badPinResp = http.post("/api/v1/session/join") {

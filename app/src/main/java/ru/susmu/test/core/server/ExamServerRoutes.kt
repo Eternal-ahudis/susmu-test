@@ -46,10 +46,27 @@ fun Application.configureExamServer(
         get("/") {
             val html = webAssetProvider.readAsset("index.html")
             if (html != null) {
-                call.respondBytes(html, ContentType.Text.Html)
+                call.respondBytes(html, ContentType.Text.Html.withParameter("charset", "utf-8"))
             } else {
                 call.respondText("ЮУГМУ Тест", ContentType.Text.Plain)
             }
+        }
+
+        get("/styles.css") {
+            call.respondWebAsset(webAssetProvider, "styles.css")
+        }
+
+        get("/app.js") {
+            call.respondWebAsset(webAssetProvider, "app.js")
+        }
+
+        get("/favicon.ico") {
+            call.respondWebAsset(webAssetProvider, "favicon.ico")
+        }
+
+        get("/fonts/{path...}") {
+            val relPath = call.parameters.getAll("path")?.joinToString("/").orEmpty()
+            call.respondWebAsset(webAssetProvider, "fonts/$relPath")
         }
 
         get("/assets/{path...}") {
@@ -60,13 +77,7 @@ fun Application.configureExamServer(
                 call.respond(HttpStatusCode.NotFound, ApiErrorDto("ASSET_NOT_FOUND", "Ресурс не найден"))
                 return@get
             }
-            val ext = relPath.substringAfterLast('.', "")
-            val contentType = if (ext.isNotEmpty()) {
-                ContentType.defaultForFileExtension(ext)
-            } else {
-                ContentType.Application.OctetStream
-            }
-            call.respondBytes(bytes, contentType)
+            call.respondBytes(bytes, contentTypeForWebPath(relPath))
         }
 
         get("/api/v1/health") {
@@ -132,6 +143,37 @@ fun Application.configureExamServer(
             } finally {
                 controller.unregisterWebSocket(token)
             }
+        }
+    }
+}
+
+private suspend fun ApplicationCall.respondWebAsset(
+    webAssetProvider: WebAssetProvider,
+    relativePath: String
+) {
+    val bytes = webAssetProvider.readAsset(relativePath)
+    if (bytes == null) {
+        respond(HttpStatusCode.NotFound, ApiErrorDto("ASSET_NOT_FOUND", "Ресурс не найден"))
+        return
+    }
+    respondBytes(bytes, contentTypeForWebPath(relativePath))
+}
+
+private fun contentTypeForWebPath(path: String): ContentType {
+    return when (path.substringAfterLast('.', "").lowercase()) {
+        "html", "htm" -> ContentType.Text.Html.withParameter("charset", "utf-8")
+        "css" -> ContentType.Text.CSS.withParameter("charset", "utf-8")
+        "js" -> ContentType.Application.JavaScript.withParameter("charset", "utf-8")
+        "json" -> ContentType.Application.Json.withParameter("charset", "utf-8")
+        "woff2" -> ContentType("font", "woff2")
+        "woff" -> ContentType("font", "woff")
+        "ttf" -> ContentType("font", "ttf")
+        "svg" -> ContentType.Image.SVG
+        "png" -> ContentType.Image.PNG
+        "ico" -> ContentType("image", "x-icon")
+        else -> {
+            val ext = path.substringAfterLast('.', "")
+            if (ext.isNotEmpty()) ContentType.defaultForFileExtension(ext) else ContentType.Application.OctetStream
         }
     }
 }

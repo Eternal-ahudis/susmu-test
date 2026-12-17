@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0C672F">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ЮУГМУ Тесты">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+    <title>ЮУГМУ · Тесты</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <header class="brand-header" role="banner">
+        <div class="brand-header-inner">
+            <div class="brand-logo-wrap" aria-hidden="true">
+                <svg class="brand-logo" viewBox="0 0 48 48" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path fill="#FFFFFF" d="M21 6h6v7h7v6h-7v7h-6v-7h-7v-6h7z" />
+                    <path fill="#FFFFFF" d="M10 16h5v14c0 4.97 4.03 9 9 9s9-4.03 9-9V16h5v14c0 7.73-6.27 14-14 14S10 37.73 10 30V16z" />
+                </svg>
+            </div>
+            <div class="brand-title-block">
+                <div class="brand-kicker">ЮУГМУ</div>
+                <h1 class="brand-title" id="headerTitle">Самоподготовка</h1>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-main">
+        <!-- Главный экран: Мои тесты и История -->
+        <section id="viewHome" class="view">
+            <div class="tabs-bar" role="tablist">
+                <button type="button" id="tabTests" class="tab-btn is-active" role="tab" aria-selected="true">Мои тесты</button>
+                <button type="button" id="tabHistory" class="tab-btn" role="tab" aria-selected="false">История</button>
+            </div>
+
+            <div id="paneTests" class="view">
+                <div class="card">
+                    <h2 class="section-title">Банк тестов на устройстве</h2>
+                    <p class="section-subtitle">Откройте файл теста, полученный от преподавателя. Загруженные тесты сохраняются на устройстве и работают без интернета.</p>
+                    <input id="fileInput" type="file" accept=".mtest,.json,application/zip,application/json" class="hidden">
+                    <div id="importError" class="inline-alert inline-alert-error hidden" role="alert"></div>
+                    <button type="button" id="btnOpenFile" class="btn btn-primary btn-full">Открыть файл</button>
+                </div>
+
+                <div id="testsList" class="library-list"></div>
+            </div>
+
+            <div id="paneHistory" class="view hidden">
+                <div id="historyList" class="history-list"></div>
+            </div>
+        </section>
+
+        <!-- Экран прохождения теста -->
+        <section id="viewRunner" class="view hidden">
+            <div class="runner-topbar card">
+                <div class="runner-meta">
+                    <div>
+                        <div class="runner-test-title" id="runnerTestTitle"></div>
+                        <div class="runner-counters">
+                            <span id="runnerProgressLabel">Вопрос 1 из 1</span>
+                            <span class="dot-sep" aria-hidden="true">·</span>
+                            <span class="badge badge-success">Тренировка</span>
+                        </div>
+                    </div>
+                    <div id="runnerTimer" class="timer-pill hidden" aria-live="polite">00:00</div>
+                </div>
+                <div class="progress-track" aria-hidden="true">
+                    <div id="runnerProgressBar" class="progress-fill" style="width: 0%"></div>
+                </div>
+                <div id="questionDots" class="question-dots" aria-label="Навигация по вопросам"></div>
+            </div>
+
+            <article class="card question-card">
+                <div class="question-header">
+                    <span class="question-num" id="questionNumLabel">Вопрос 1</span>
+                    <span class="question-points" id="questionPointsLabel">1 балл</span>
+                </div>
+
+                <h2 class="question-text" id="questionText"></h2>
+
+                <div id="questionMediaWrap" class="question-media-wrap hidden">
+                    <img id="questionMediaImg" class="question-media-img" alt="Иллюстрация к вопросу">
+                    <button type="button" id="btnZoomImage" class="btn-link-subtle">Увеличить</button>
+                </div>
+
+                <div id="questionAnswerArea" class="answer-area"></div>
+
+                <div id="freeFeedbackBox" class="feedback-box hidden" role="status">
+                    <div class="feedback-title" id="freeFeedbackTitle"></div>
+                    <div class="feedback-correct hidden" id="freeFeedbackCorrect"></div>
+                    <div class="feedback-explanation hidden" id="freeFeedbackExplanation"></div>
+                </div>
+            </article>
+
+            <div class="runner-actions">
+                <button type="button" id="btnPrev" class="btn btn-secondary">Назад</button>
+                <button type="button" id="btnCheckFree" class="btn btn-secondary">Проверить</button>
+                <button type="button" id="btnNext" class="btn btn-primary">Далее</button>
+            </div>
+            <button type="button" id="btnExitRunner" class="btn btn-danger-outline btn-full">К тестам</button>
+        </section>
+
+        <!-- Экран результата и разбора ошибок -->
+        <section id="viewResult" class="view hidden">
+            <div class="card result-card">
+                <div class="result-top">
+                    <span id="resultStatusBadge" class="badge badge-success">Зачёт</span>
+                    <span id="resultManualBadge" class="badge badge-warning hidden">Проверить</span>
+                </div>
+
+                <div class="result-grade-row">
+                    <div class="result-grade-circle" id="resultGradeBox">5</div>
+                    <div>
+                        <div class="result-score-line" id="resultScoreLine">0 из 0 баллов</div>
+                        <div class="result-percent-line" id="resultPercentLine">0%</div>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" id="btnBackToLibrary" class="btn btn-secondary">К тестам</button>
+                    <button type="button" id="btnRetryTest" class="btn btn-primary">Повторить</button>
+                </div>
+            </div>
+
+            <div class="review-header-row">
+                <h3 class="section-title">Разбор ответов</h3>
+                <div class="filter-pills">
+                    <button type="button" id="btnFilterAll" class="pill-btn is-active">Все</button>
+                    <button type="button" id="btnFilterErrors" class="pill-btn">Ошибки</button>
+                </div>
+            </div>
+            <div id="resultReviewList" class="review-list"></div>
+        </section>
+    </main>
+
+    <!-- Модальное окно подтверждения удаления -->
+    <div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+        <div class="modal-card card">
+            <h2 class="section-title" id="deleteModalTitle">Удалить тест?</h2>
+            <p class="section-subtitle" id="deleteModalText"></p>
+            <div class="modal-actions">
+                <button type="button" id="btnDeleteCancel" class="btn btn-secondary">Отмена</button>
+                <button type="button" id="btnDeleteConfirm" class="btn btn-primary">Удалить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно просмотра изображения -->
+    <div id="imageModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Просмотр изображения">
+        <div class="image-modal-inner">
+            <img id="modalZoomImg" class="modal-zoom-img" alt="Изображение в полном размере">
+            <button type="button" id="btnCloseImageModal" class="btn btn-primary">Закрыть</button>
+        </div>
+    </div>
+
+    <script src="./jszip.min.js"></script>
+    <script src="./engine.js"></script>
+    <script src="./storage.js"></script>
+    <script src="./app.js"></script>
+</body>
+</html>
