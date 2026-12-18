@@ -87,6 +87,16 @@ html, body {
     display: none !important;
 }
 
+.sr-only-file {
+    position: fixed;
+    left: -9999px;
+    top: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
 .brand-header {
     background-color: var(--primary);
     color: var(--on-primary);
@@ -188,6 +198,8 @@ html, body {
     font-size: 16px;
     font-weight: 600;
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .tab-btn.is-active {
@@ -209,6 +221,7 @@ html, body {
     border-radius: 12px;
     cursor: pointer;
     text-decoration: none;
+    touch-action: manipulation;
     transition: background-color 0.15s ease, border-color 0.15s ease;
     -webkit-tap-highlight-color: transparent;
 }
@@ -427,6 +440,7 @@ html, body {
     display: flex;
     gap: 8px;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     padding-bottom: 2px;
 }
 
@@ -442,6 +456,7 @@ html, body {
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
+    touch-action: manipulation;
     flex-shrink: 0;
 }
 
@@ -800,6 +815,10 @@ html, body {
 
 .modal-backdrop {
     position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     inset: 0;
     background-color: rgba(29, 29, 27, 0.7);
     display: flex;
@@ -832,6 +851,7 @@ html, body {
 .modal-zoom-img {
     max-width: 100%;
     max-height: 75vh;
+    max-height: 75dvh;
     border-radius: 12px;
     background-color: var(--surface);
     object-fit: contain;

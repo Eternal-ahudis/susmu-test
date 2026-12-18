@@ -1,4 +1,4 @@
-const CACHE_NAME = "susmu-pwa-v1";
+const CACHE_NAME = "susmu-pwa-v2";
 
 const PRECACHE_ASSETS = [
     "./",
@@ -6,6 +6,7 @@ const PRECACHE_ASSETS = [
     "./styles.css",
     "./engine.js",
     "./storage.js",
+    "./mtf-parser.js",
     "./app.js",
     "./jszip.min.js",
     "./manifest.json",

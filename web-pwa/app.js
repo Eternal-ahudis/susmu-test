@@ -243,7 +243,7 @@
             }
             return {
                 id: createSimpleId("test"),
-                title: fileName.replace(/\.(json|mtest)$/i, "") || "Тест",
+                title: fileName.replace(/\.(json|mtest|mtf)$/i, "") || "Тест",
                 subject: "Самоподготовка",
                 description: "",
                 settings: {
@@ -266,7 +266,7 @@
             }
             return Object.assign({}, parsedData, {
                 id: parsedData.id || createSimpleId("test"),
-                title: parsedData.title || fileName.replace(/\.(json|mtest)$/i, "") || "Тест",
+                title: parsedData.title || fileName.replace(/\.(json|mtest|mtf)$/i, "") || "Тест",
                 subject: parsedData.subject || "Самоподготовка"
             });
         }
@@ -274,17 +274,46 @@
         throw new Error("Не удалось прочитать структуру выбранного файла");
     }
 
+    function readFileAsArrayBuffer(file) {
+        if (typeof file.arrayBuffer === "function") {
+            return file.arrayBuffer();
+        }
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error("Не удалось прочитать файл с устройства"));
+            reader.readAsArrayBuffer(file);
+        });
+    }
+
+    function decodeUtf8(bytes) {
+        if (typeof TextDecoder === "function") {
+            return new TextDecoder("utf-8").decode(bytes);
+        }
+        let binary = "";
+        const chunkSize = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+            binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+        }
+        return decodeURIComponent(escape(binary));
+    }
+
     async function importSelectedFile(file) {
         showImportError("");
-        const lowerName = file.name.toLowerCase();
+        const lowerName = String(file.name || "").toLowerCase();
+        const buf = await readFileAsArrayBuffer(file);
+        const bytes = new Uint8Array(buf);
         const mediaMap = {};
         let testDoc;
 
-        if (lowerName.endsWith(".mtest") || lowerName.endsWith(".zip")) {
+        const isZipSig = bytes.length >= 2 && bytes[0] === 0x50 && bytes[1] === 0x4B;
+        const mtfParser = window.SusmuMtfParser;
+        const isMtfSig = Boolean(mtfParser && mtfParser.isMtfSignature(bytes));
+
+        if (isZipSig || lowerName.endsWith(".mtest") || lowerName.endsWith(".zip")) {
             if (typeof window.JSZip !== "function") {
                 throw new Error("Не удалось загрузить распаковщик архива");
             }
-            const buf = await file.arrayBuffer();
             const zip = await window.JSZip.loadAsync(buf);
             const testEntry = zip.file("test.json") || zip.file(/test\.json$/i)[0];
             if (!testEntry) {
@@ -302,14 +331,27 @@
                 if (entryPath.startsWith("media/")) {
                     const relName = entryPath.slice("media/".length);
                     if (!relName || relName.includes("/")) continue;
-                    const bytes = await entry.async("uint8array");
+                    const mediaBytes = await entry.async("uint8array");
                     const mime = guessImageMime(relName);
-                    mediaMap[relName] = "data:" + mime + ";base64," + uint8ToBase64(bytes);
+                    mediaMap[relName] = "data:" + mime + ";base64," + uint8ToBase64(mediaBytes);
                 }
             }
+        } else if (isMtfSig || lowerName.endsWith(".mtf")) {
+            if (!mtfParser) {
+                throw new Error("Модуль чтения тестов не загружен");
+            }
+            const parsedMtf = await mtfParser.parseMtfBytes(bytes, file.name);
+            testDoc = parsedMtf.test;
+            Object.assign(mediaMap, parsedMtf.mediaMap || {});
         } else {
-            const rawText = await file.text();
-            testDoc = normalizeImportedTest(JSON.parse(rawText), file.name);
+            const rawText = decodeUtf8(bytes);
+            let parsedObj;
+            try {
+                parsedObj = JSON.parse(rawText);
+            } catch (parseErr) {
+                throw new Error("Не удалось распознать файл теста. Выберите файл формата .mtf или .mtest.");
+            }
+            testDoc = normalizeImportedTest(parsedObj, file.name);
         }
 
         const record = {
@@ -319,8 +361,12 @@
             sourceFileName: file.name,
             importedAt: Date.now()
         };
-        await storage.saveTest(record);
-        await refreshLibraryAndHistory();
+        try {
+            await storage.saveTest(record);
+            await refreshLibraryAndHistory();
+        } catch (storageErr) {
+            // В приватном режиме iOS Safari или при нехватке места открываем тест в памяти
+        }
         startTestRecord(record);
     }
 
@@ -477,12 +523,17 @@
 
     function renderQuestionDots() {
         els.questionDots.innerHTML = "";
+        let activeBtn = null;
         state.runQuestions.forEach((q, idx) => {
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className = "q-dot";
-            if (idx === state.currentIndex) btn.classList.add("is-current");
-            else if (isQuestionAnswered(q)) btn.classList.add("is-answered");
+            if (idx === state.currentIndex) {
+                btn.classList.add("is-current");
+                activeBtn = btn;
+            } else if (isQuestionAnswered(q)) {
+                btn.classList.add("is-answered");
+            }
             btn.textContent = String(idx + 1);
             btn.addEventListener("click", () => {
                 state.currentIndex = idx;
@@ -490,6 +541,13 @@
             });
             els.questionDots.appendChild(btn);
         });
+        if (activeBtn && typeof activeBtn.scrollIntoView === "function") {
+            try {
+                activeBtn.scrollIntoView({ behavior: "auto", inline: "center", block: "nearest" });
+            } catch (e) {
+                // Игнорируем в старых браузерах
+            }
+        }
     }
 
     function renderCurrentQuestion() {
@@ -983,9 +1041,16 @@
         els.tabTests.addEventListener("click", () => setTab("tests"));
         els.tabHistory.addEventListener("click", () => setTab("history"));
 
-        els.btnOpenFile.addEventListener("click", () => {
+        els.fileInput.addEventListener("click", () => {
             els.fileInput.value = "";
-            els.fileInput.click();
+        });
+
+        els.btnOpenFile.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                els.fileInput.value = "";
+                els.fileInput.click();
+            }
         });
 
         els.fileInput.addEventListener("change", async (e) => {

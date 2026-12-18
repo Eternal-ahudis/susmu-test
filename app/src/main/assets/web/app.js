@@ -85,11 +85,15 @@
     };
 
     function getOrCreateDeviceId() {
-        var existing = localStorage.getItem(STORAGE_DEVICE_ID);
-        if (existing) return existing;
-        var created = "web_" + Math.random().toString(36).slice(2) + "_" + Date.now().toString(36);
-        localStorage.setItem(STORAGE_DEVICE_ID, created);
-        return created;
+        try {
+            var existing = localStorage.getItem(STORAGE_DEVICE_ID);
+            if (existing) return existing;
+            var created = "web_" + Math.random().toString(36).slice(2) + "_" + Date.now().toString(36);
+            localStorage.setItem(STORAGE_DEVICE_ID, created);
+            return created;
+        } catch (e) {
+            return "web_" + Math.random().toString(36).slice(2) + "_" + Date.now().toString(36);
+        }
     }
 
     function safeReadJson(key) {
@@ -1203,6 +1207,10 @@
 
         window.addEventListener("blur", function () {
             recordViolation("FOCUS_LOST");
+        });
+
+        window.addEventListener("pagehide", function () {
+            recordViolation("TAB_SWITCHED");
         });
 
         ["copy", "cut", "contextmenu"].forEach(function (evtName) {
