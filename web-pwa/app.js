@@ -19,6 +19,8 @@
         runQuestions: [],
         answers: {},
         checkedMap: {},
+        freeWarning: null,
+        emptyCheckCount: 0,
         currentIndex: 0,
         remainingSeconds: null,
         timerHandle: null,
@@ -74,6 +76,9 @@
         deleteModalText: document.getElementById("deleteModalText"),
         btnDeleteCancel: document.getElementById("btnDeleteCancel"),
         btnDeleteConfirm: document.getElementById("btnDeleteConfirm"),
+        warningModal: document.getElementById("warningModal"),
+        warningModalText: document.getElementById("warningModalText"),
+        btnWarningOk: document.getElementById("btnWarningOk"),
         imageModal: document.getElementById("imageModal"),
         modalZoomImg: document.getElementById("modalZoomImg"),
         btnCloseImageModal: document.getElementById("btnCloseImageModal")
@@ -474,6 +479,8 @@
         state.runQuestions = runQuestions;
         state.answers = {};
         state.checkedMap = {};
+        state.freeWarning = null;
+        state.emptyCheckCount = 0;
         state.currentIndex = 0;
 
         runQuestions.forEach(ensureInitialAnswer);
@@ -537,6 +544,8 @@
             btn.textContent = String(idx + 1);
             btn.addEventListener("click", () => {
                 state.currentIndex = idx;
+                state.freeWarning = null;
+                state.emptyCheckCount = 0;
                 renderCurrentQuestion();
             });
             els.questionDots.appendChild(btn);
@@ -609,6 +618,8 @@
                         else ans.selectedOptionIds.push(opt.id);
                     }
                     delete state.checkedMap[q.id];
+                    state.freeWarning = null;
+                    state.emptyCheckCount = 0;
                     renderCurrentQuestion();
                 });
                 els.questionAnswerArea.appendChild(btn);
@@ -626,6 +637,8 @@
             input.addEventListener("input", (e) => {
                 ans.textAnswer = e.target.value;
                 delete state.checkedMap[q.id];
+                state.freeWarning = null;
+                state.emptyCheckCount = 0;
                 els.freeFeedbackBox.classList.add("hidden");
                 renderQuestionDots();
             });
@@ -664,6 +677,8 @@
                     ans.orderedOptionIds[idx - 1] = ans.orderedOptionIds[idx];
                     ans.orderedOptionIds[idx] = tmp;
                     delete state.checkedMap[q.id];
+                    state.freeWarning = null;
+                    state.emptyCheckCount = 0;
                     renderCurrentQuestion();
                 });
 
@@ -678,6 +693,8 @@
                     ans.orderedOptionIds[idx + 1] = ans.orderedOptionIds[idx];
                     ans.orderedOptionIds[idx] = tmp;
                     delete state.checkedMap[q.id];
+                    state.freeWarning = null;
+                    state.emptyCheckCount = 0;
                     renderCurrentQuestion();
                 });
 
@@ -720,6 +737,8 @@
                     if (e.target.value) ans.matchedPairs[leftPair.id] = e.target.value;
                     else delete ans.matchedPairs[leftPair.id];
                     delete state.checkedMap[q.id];
+                    state.freeWarning = null;
+                    state.emptyCheckCount = 0;
                     els.freeFeedbackBox.classList.add("hidden");
                     renderQuestionDots();
                 });
@@ -782,6 +801,16 @@
     }
 
     function renderFeedback(q) {
+        if (state.freeWarning) {
+            const isEgg = state.freeWarning === "EASTER_EGG";
+            els.freeFeedbackBox.className = "feedback-box " + (isEgg ? "is-wrong" : "is-warning");
+            els.freeFeedbackTitle.textContent = isEgg
+                ? "Пошёл нахуй, крестьянин кривозубый"
+                : "Сначала нужно ответить на вопрос";
+            els.freeFeedbackCorrect.classList.add("hidden");
+            els.freeFeedbackExplanation.classList.add("hidden");
+            return;
+        }
         const res = state.checkedMap[q.id];
         if (!res) {
             els.freeFeedbackBox.classList.add("hidden");
@@ -1066,6 +1095,8 @@
         els.btnPrev.addEventListener("click", () => {
             if (state.currentIndex > 0) {
                 state.currentIndex--;
+                state.freeWarning = null;
+                state.emptyCheckCount = 0;
                 renderCurrentQuestion();
             }
         });
@@ -1073,6 +1104,20 @@
         els.btnCheckFree.addEventListener("click", () => {
             const q = state.runQuestions[state.currentIndex];
             if (!q) return;
+            if (!isQuestionAnswered(q)) {
+                state.emptyCheckCount++;
+                if (state.emptyCheckCount >= 3) {
+                    state.freeWarning = "EASTER_EGG";
+                    els.warningModalText.textContent = "Пошёл нахуй, крестьянин кривозубый";
+                    els.warningModal.classList.remove("hidden");
+                } else {
+                    state.freeWarning = "ANSWER_FIRST";
+                }
+                renderFeedback(q);
+                return;
+            }
+            state.emptyCheckCount = 0;
+            state.freeWarning = null;
             const allowTypos = state.activeRecord.test.settings
                 ? state.activeRecord.test.settings.allowTypos !== false
                 : true;
@@ -1083,6 +1128,8 @@
         els.btnNext.addEventListener("click", () => {
             if (state.currentIndex < state.runQuestions.length - 1) {
                 state.currentIndex++;
+                state.freeWarning = null;
+                state.emptyCheckCount = 0;
                 renderCurrentQuestion();
             } else {
                 finishRun();
@@ -1131,6 +1178,13 @@
                 await refreshLibraryAndHistory();
             }
             els.deleteModal.classList.add("hidden");
+        });
+
+        els.btnWarningOk.addEventListener("click", () => {
+            els.warningModal.classList.add("hidden");
+        });
+        els.warningModal.addEventListener("click", (e) => {
+            if (e.target === els.warningModal) els.warningModal.classList.add("hidden");
         });
 
         els.questionMediaImg.addEventListener("click", () => els.imageModal.classList.remove("hidden"));

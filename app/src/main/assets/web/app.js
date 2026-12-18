@@ -12,6 +12,8 @@
         answers: {},
         violations: [],
         checkedFreeQuestions: {},
+        freeWarning: null,
+        emptyCheckCount: 0,
         currentIndex: 0,
         remainingSeconds: null,
         timerHandle: null,
@@ -79,6 +81,9 @@
         confirmMessage: document.getElementById("confirmMessage"),
         btnConfirmCancel: document.getElementById("btnConfirmCancel"),
         btnConfirmSubmit: document.getElementById("btnConfirmSubmit"),
+        warningModal: document.getElementById("warningModal"),
+        warningModalText: document.getElementById("warningModalText"),
+        btnWarningOk: document.getElementById("btnWarningOk"),
         imageModal: document.getElementById("imageModal"),
         modalZoomImg: document.getElementById("modalZoomImg"),
         btnCloseImageModal: document.getElementById("btnCloseImageModal")
@@ -287,6 +292,8 @@
         state.payload = payload;
         state.isFinished = false;
         state.checkedFreeQuestions = {};
+        state.freeWarning = null;
+        state.emptyCheckCount = 0;
         state.answers = (restoredDraft && restoredDraft.answers) ? restoredDraft.answers : {};
         state.violations = (restoredDraft && Array.isArray(restoredDraft.violations)) ? restoredDraft.violations : [];
         state.currentIndex = (restoredDraft && typeof restoredDraft.currentIndex === "number")
@@ -513,6 +520,8 @@
                 btn.textContent = String(idx + 1);
                 btn.addEventListener("click", function () {
                     state.currentIndex = idx;
+                    state.freeWarning = null;
+                    state.emptyCheckCount = 0;
                     renderCurrentQuestion();
                     persistDraftState();
                     sendProgressUpdate();
@@ -588,6 +597,8 @@
                         }
                     }
                     delete state.checkedFreeQuestions[q.id];
+                    state.freeWarning = null;
+                    state.emptyCheckCount = 0;
                     renderCurrentQuestion();
                     persistDraftState();
                     sendProgressUpdate();
@@ -612,6 +623,8 @@
             input.addEventListener("input", function (e) {
                 ans.textAnswer = e.target.value;
                 delete state.checkedFreeQuestions[q.id];
+                state.freeWarning = null;
+                state.emptyCheckCount = 0;
                 els.freeFeedbackBox.classList.add("hidden");
                 renderQuestionDots();
                 persistDraftState();
@@ -658,6 +671,8 @@
                     ans.orderedOptionIds[idx - 1] = ans.orderedOptionIds[idx];
                     ans.orderedOptionIds[idx] = tmp;
                     delete state.checkedFreeQuestions[q.id];
+                    state.freeWarning = null;
+                    state.emptyCheckCount = 0;
                     renderCurrentQuestion();
                     persistDraftState();
                     sendProgressUpdate();
@@ -674,6 +689,8 @@
                     ans.orderedOptionIds[idx + 1] = ans.orderedOptionIds[idx];
                     ans.orderedOptionIds[idx] = tmp;
                     delete state.checkedFreeQuestions[q.id];
+                    state.freeWarning = null;
+                    state.emptyCheckCount = 0;
                     renderCurrentQuestion();
                     persistDraftState();
                     sendProgressUpdate();
@@ -723,6 +740,8 @@
                         delete ans.matchedPairs[leftItem.id];
                     }
                     delete state.checkedFreeQuestions[q.id];
+                    state.freeWarning = null;
+                    state.emptyCheckCount = 0;
                     els.freeFeedbackBox.classList.add("hidden");
                     renderQuestionDots();
                     persistDraftState();
@@ -821,7 +840,21 @@
     }
 
     function renderFreeFeedback(q) {
-        if (!state.payload || state.payload.mode !== "FREE" || !state.checkedFreeQuestions[q.id]) {
+        if (!state.payload || state.payload.mode !== "FREE") {
+            els.freeFeedbackBox.classList.add("hidden");
+            return;
+        }
+        if (state.freeWarning) {
+            var isEgg = state.freeWarning === "EASTER_EGG";
+            els.freeFeedbackBox.className = "feedback-box " + (isEgg ? "is-wrong" : "is-warning");
+            els.freeFeedbackTitle.textContent = isEgg
+                ? "Пошёл нахуй, крестьянин кривозубый"
+                : "Сначала нужно ответить на вопрос";
+            els.freeFeedbackCorrect.classList.add("hidden");
+            els.freeFeedbackExplanation.classList.add("hidden");
+            return;
+        }
+        if (!state.checkedFreeQuestions[q.id]) {
             els.freeFeedbackBox.classList.add("hidden");
             return;
         }
@@ -1146,6 +1179,8 @@
         els.btnPrev.addEventListener("click", function () {
             if (state.currentIndex > 0) {
                 state.currentIndex--;
+                state.freeWarning = null;
+                state.emptyCheckCount = 0;
                 renderCurrentQuestion();
                 persistDraftState();
                 sendProgressUpdate();
@@ -1156,6 +1191,8 @@
             if (!state.payload) return;
             if (state.currentIndex < state.payload.questions.length - 1) {
                 state.currentIndex++;
+                state.freeWarning = null;
+                state.emptyCheckCount = 0;
                 renderCurrentQuestion();
                 persistDraftState();
                 sendProgressUpdate();
@@ -1175,8 +1212,31 @@
         els.btnCheckFree.addEventListener("click", function () {
             if (!state.payload) return;
             var q = state.payload.questions[state.currentIndex];
+            if (!isQuestionAnswered(q)) {
+                state.emptyCheckCount++;
+                if (state.emptyCheckCount >= 3) {
+                    state.freeWarning = "EASTER_EGG";
+                    els.warningModalText.textContent = "Пошёл нахуй, крестьянин кривозубый";
+                    els.warningModal.classList.remove("hidden");
+                } else {
+                    state.freeWarning = "ANSWER_FIRST";
+                }
+                renderFreeFeedback(q);
+                return;
+            }
+            state.emptyCheckCount = 0;
+            state.freeWarning = null;
             state.checkedFreeQuestions[q.id] = true;
             renderFreeFeedback(q);
+        });
+
+        els.btnWarningOk.addEventListener("click", function () {
+            els.warningModal.classList.add("hidden");
+        });
+        els.warningModal.addEventListener("click", function (e) {
+            if (e.target === els.warningModal) {
+                els.warningModal.classList.add("hidden");
+            }
         });
 
         els.btnDone.addEventListener("click", resetToJoin);

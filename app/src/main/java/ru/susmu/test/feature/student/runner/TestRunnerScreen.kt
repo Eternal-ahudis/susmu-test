@@ -11,6 +11,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -177,129 +179,226 @@ fun TestRunnerScreen(
         }
         val currentAnswer = uiState.answers[question.id] ?: SubmittedAnswerDto(questionId = question.id)
 
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = stringResource(
-                        R.string.runner_progress,
-                        uiState.currentIndex + 1,
-                        uiState.questions.size
-                    ),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+            val isTablet = maxWidth >= 600.dp
+            val isCompactPhone = maxWidth < 380.dp
+            val horizontalPad = if (isTablet) 32.dp else 16.dp
+            val verticalPad = if (isTablet) 20.dp else 12.dp
+            val blockSpacing = if (isTablet) 18.dp else 12.dp
+            val imageHeight = if (isTablet) 280.dp else 200.dp
 
-            // Формулировка и картинка с зумом
-            SusmuCard {
-                Text(
-                    text = question.text,
-                    style = MaterialTheme.typography.titleLarge
-                )
-                uiState.currentImage?.let { bmp ->
-                    Spacer(modifier = Modifier.height(14.dp))
-                    Image(
-                        bitmap = bmp.asImageBitmap(),
-                        contentDescription = null,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(200.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable { zoomedBitmap = bmp }
+            Column(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxSize()
+                    .then(if (isTablet) Modifier.widthIn(max = 820.dp) else Modifier)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = horizontalPad, vertical = verticalPad),
+                verticalArrangement = Arrangement.spacedBy(blockSpacing)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = stringResource(
+                            R.string.runner_progress,
+                            uiState.currentIndex + 1,
+                            uiState.questions.size
+                        ),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
-            }
 
-            // Виджет ответа для каждого из 6 типов
-            QuestionAnswerInput(
-                question = question,
-                answer = currentAnswer,
-                onSelectSingle = { viewModel.selectSingleOption(question.id, it) },
-                onToggleMultiple = { viewModel.toggleMultipleOption(question.id, it) },
-                onTextChanged = { viewModel.updateTextAnswer(question.id, it) },
-                onMoveOrdering = { idx, delta -> viewModel.moveOrderingItem(question.id, idx, delta) },
-                onSelectMatching = { lId, rId -> viewModel.setMatchingPair(question.id, lId, rId) }
-            )
+                // Формулировка и картинка с зумом
+                SusmuCard {
+                    Text(
+                        text = question.text,
+                        style = if (isCompactPhone) {
+                            MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                        } else {
+                            MaterialTheme.typography.titleLarge
+                        }
+                    )
+                    uiState.currentImage?.let { bmp ->
+                        Spacer(modifier = Modifier.height(14.dp))
+                        Image(
+                            bitmap = bmp.asImageBitmap(),
+                            contentDescription = null,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(imageHeight)
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { zoomedBitmap = bmp }
+                        )
+                    }
+                }
 
-            // Мгновенная проверка в свободном режиме
-            if (uiState.mode == TestMode.FREE) {
-                SusmuSecondaryButton(
-                    text = stringResource(R.string.runner_check),
-                    onClick = viewModel::checkCurrentInFreeMode
+                // Виджет ответа для каждого из 6 типов
+                QuestionAnswerInput(
+                    question = question,
+                    answer = currentAnswer,
+                    onSelectSingle = { viewModel.selectSingleOption(question.id, it) },
+                    onToggleMultiple = { viewModel.toggleMultipleOption(question.id, it) },
+                    onTextChanged = { viewModel.updateTextAnswer(question.id, it) },
+                    onMoveOrdering = { idx, delta -> viewModel.moveOrderingItem(question.id, idx, delta) },
+                    onSelectMatching = { lId, rId -> viewModel.setMatchingPair(question.id, lId, rId) }
                 )
 
-                uiState.feedbackByQuestion[question.id]?.let { feedback ->
+                // Мгновенная проверка в свободном режиме
+                if (uiState.mode == TestMode.FREE) {
                     val semantic = SusmuThemeTokens.semanticColors
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        color = if (feedback.isCorrect) semantic.successContainer else semantic.errorContainer,
-                        contentColor = if (feedback.isCorrect) semantic.onSuccessContainer else semantic.onErrorContainer
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
+
+                    uiState.freeCheckWarning?.let { warning ->
+                        val isEgg = warning == FreeCheckWarning.EASTER_EGG
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (isEgg) semantic.errorContainer else semantic.warningContainer,
+                            contentColor = if (isEgg) semantic.onErrorContainer else semantic.onWarningContainer
                         ) {
                             Text(
                                 text = stringResource(
-                                    if (feedback.isCorrect) R.string.runner_check_correct else R.string.runner_check_incorrect
+                                    if (isEgg) R.string.runner_easter_egg_warning else R.string.runner_answer_required
                                 ),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(16.dp)
                             )
-                            if (!feedback.isCorrect && feedback.referenceAnswer.isNotBlank()) {
+                        }
+                    }
+
+                    uiState.feedbackByQuestion[question.id]?.let { feedback ->
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (feedback.isCorrect) semantic.successContainer else semantic.errorContainer,
+                            contentColor = if (feedback.isCorrect) semantic.onSuccessContainer else semantic.onErrorContainer
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
                                 Text(
-                                    text = stringResource(R.string.runner_reference_answer, feedback.referenceAnswer),
-                                    style = MaterialTheme.typography.bodyLarge
+                                    text = stringResource(
+                                        if (feedback.isCorrect) R.string.runner_check_correct else R.string.runner_check_incorrect
+                                    ),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
                                 )
-                            }
-                            if (!feedback.explanation.isNullOrBlank()) {
-                                Text(
-                                    text = feedback.explanation,
-                                    style = MaterialTheme.typography.bodyLarge
-                                )
+                                if (!feedback.isCorrect && feedback.referenceAnswer.isNotBlank()) {
+                                    Text(
+                                        text = stringResource(R.string.runner_reference_answer, feedback.referenceAnswer),
+                                        style = MaterialTheme.typography.bodyLarge
+                                    )
+                                }
+                                if (!feedback.explanation.isNullOrBlank()) {
+                                    Text(
+                                        text = feedback.explanation,
+                                        style = MaterialTheme.typography.bodyLarge
+                                    )
+                                }
                             }
                         }
                     }
                 }
-            }
 
-            Spacer(modifier = Modifier.weight(1f, fill = true))
-
-            // Навигация между вопросами и сдача
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                if (uiState.currentIndex > 0) {
-                    SusmuSecondaryButton(
-                        text = stringResource(R.string.runner_previous),
-                        onClick = viewModel::goToPrevious,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+                Spacer(modifier = Modifier.weight(1f, fill = true))
 
                 val isLast = uiState.currentIndex >= uiState.questions.lastIndex
-                SusmuPrimaryButton(
-                    text = stringResource(
-                        if (isLast) R.string.runner_submit else R.string.runner_next
-                    ),
-                    onClick = {
-                        if (isLast) viewModel.submitAttempt() else viewModel.goToNext()
+                if (isTablet) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        if (uiState.currentIndex > 0) {
+                            SusmuSecondaryButton(
+                                text = stringResource(R.string.runner_previous),
+                                onClick = viewModel::goToPrevious,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        if (uiState.mode == TestMode.FREE) {
+                            SusmuSecondaryButton(
+                                text = stringResource(R.string.runner_check),
+                                onClick = viewModel::checkCurrentInFreeMode,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        SusmuPrimaryButton(
+                            text = stringResource(
+                                if (isLast) R.string.runner_submit else R.string.runner_next
+                            ),
+                            onClick = {
+                                if (isLast) viewModel.submitAttempt() else viewModel.goToNext()
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                } else {
+                    if (uiState.mode == TestMode.FREE) {
+                        SusmuSecondaryButton(
+                            text = stringResource(R.string.runner_check),
+                            onClick = viewModel::checkCurrentInFreeMode
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        if (uiState.currentIndex > 0) {
+                            SusmuSecondaryButton(
+                                text = stringResource(R.string.runner_previous),
+                                onClick = viewModel::goToPrevious,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        SusmuPrimaryButton(
+                            text = stringResource(
+                                if (isLast) R.string.runner_submit else R.string.runner_next
+                            ),
+                            onClick = {
+                                if (isLast) viewModel.submitAttempt() else viewModel.goToNext()
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
+
+            if (uiState.showEasterEggDialog) {
+                AlertDialog(
+                    onDismissRequest = viewModel::dismissEasterEggDialog,
+                    modifier = Modifier.widthIn(max = if (isTablet) 460.dp else 340.dp),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    shape = RoundedCornerShape(16.dp),
+                    title = {
+                        Text(
+                            text = stringResource(R.string.runner_warning_title),
+                            style = MaterialTheme.typography.titleLarge
+                        )
                     },
-                    modifier = Modifier.weight(1f)
+                    text = {
+                        Text(
+                            text = stringResource(R.string.runner_easter_egg_warning),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    },
+                    confirmButton = {
+                        SusmuPrimaryButton(
+                            text = stringResource(R.string.action_ok),
+                            onClick = viewModel::dismissEasterEggDialog
+                        )
+                    }
                 )
             }
         }

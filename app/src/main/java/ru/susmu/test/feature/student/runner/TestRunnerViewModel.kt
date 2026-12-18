@@ -43,6 +43,11 @@ import ru.susmu.test.feature.student.StudentResultData
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
+enum class FreeCheckWarning {
+    ANSWER_FIRST,
+    EASTER_EGG
+}
+
 data class FreeCheckFeedback(
     val isCorrect: Boolean,
     val referenceAnswer: String,
@@ -58,6 +63,8 @@ data class TestRunnerUiState(
     val remainingSeconds: Int? = null,
     val currentImage: Bitmap? = null,
     val feedbackByQuestion: Map<String, FreeCheckFeedback> = emptyMap(),
+    val freeCheckWarning: FreeCheckWarning? = null,
+    val showEasterEggDialog: Boolean = false,
     val isSubmitting: Boolean = false,
     val showExitConfirm: Boolean = false
 ) {
@@ -91,6 +98,7 @@ class TestRunnerViewModel(
     private var wsHandle: StudentWebSocketHandle? = null
     private var timerJob: Job? = null
     private var hasSubmitted = false
+    private var consecutiveEmptyCheckCount = 0
 
     init {
         initializeSession()
@@ -212,10 +220,16 @@ class TestRunnerViewModel(
         questionId: String,
         transform: (SubmittedAnswerDto) -> SubmittedAnswerDto
     ) {
+        consecutiveEmptyCheckCount = 0
         _uiState.update { state ->
             val current = state.answers[questionId] ?: SubmittedAnswerDto(questionId = questionId)
             val updatedMap = state.answers + (questionId to transform(current))
-            state.copy(answers = updatedMap)
+            state.copy(
+                answers = updatedMap,
+                feedbackByQuestion = state.feedbackByQuestion - questionId,
+                freeCheckWarning = null,
+                showEasterEggDialog = false
+            )
         }
         persistDraft()
     }
@@ -223,7 +237,14 @@ class TestRunnerViewModel(
     fun goToNext() {
         val state = _uiState.value
         if (state.currentIndex + 1 < state.questions.size) {
-            _uiState.update { it.copy(currentIndex = state.currentIndex + 1) }
+            consecutiveEmptyCheckCount = 0
+            _uiState.update {
+                it.copy(
+                    currentIndex = state.currentIndex + 1,
+                    freeCheckWarning = null,
+                    showEasterEggDialog = false
+                )
+            }
             persistDraft()
             loadCurrentQuestionImage()
             sendProgressUpdate()
@@ -233,7 +254,14 @@ class TestRunnerViewModel(
     fun goToPrevious() {
         val state = _uiState.value
         if (state.currentIndex > 0) {
-            _uiState.update { it.copy(currentIndex = state.currentIndex - 1) }
+            consecutiveEmptyCheckCount = 0
+            _uiState.update {
+                it.copy(
+                    currentIndex = state.currentIndex - 1,
+                    freeCheckWarning = null,
+                    showEasterEggDialog = false
+                )
+            }
             persistDraft()
             loadCurrentQuestionImage()
             sendProgressUpdate()
@@ -246,8 +274,25 @@ class TestRunnerViewModel(
         val currentQ = state.currentQuestion ?: return
         val active = session ?: return
 
-        val (domainQ, explanation) = resolveDomainQuestionForCheck(active, currentQ.id) ?: return
         val answerDto = state.answers[currentQ.id]
+        if (!isQuestionAnswered(currentQ, answerDto)) {
+            consecutiveEmptyCheckCount++
+            val warning = if (consecutiveEmptyCheckCount >= 3) {
+                FreeCheckWarning.EASTER_EGG
+            } else {
+                FreeCheckWarning.ANSWER_FIRST
+            }
+            _uiState.update {
+                it.copy(
+                    freeCheckWarning = warning,
+                    showEasterEggDialog = warning == FreeCheckWarning.EASTER_EGG
+                )
+            }
+            return
+        }
+
+        consecutiveEmptyCheckCount = 0
+        val (domainQ, explanation) = resolveDomainQuestionForCheck(active, currentQ.id) ?: return
         val checkResult = answerChecker.check(
             question = domainQ,
             answer = answerDto?.toStudentAnswer(),
@@ -256,6 +301,8 @@ class TestRunnerViewModel(
         val referenceText = formatCorrectAnswer(domainQ)
         _uiState.update {
             it.copy(
+                freeCheckWarning = null,
+                showEasterEggDialog = false,
                 feedbackByQuestion = it.feedbackByQuestion + (
                     currentQ.id to FreeCheckFeedback(
                         isCorrect = checkResult.isCorrect,
@@ -264,6 +311,26 @@ class TestRunnerViewModel(
                     )
                 )
             )
+        }
+    }
+
+    fun dismissEasterEggDialog() {
+        _uiState.update { it.copy(showEasterEggDialog = false) }
+    }
+
+    private fun isQuestionAnswered(
+        question: StudentQuestionDto,
+        answer: SubmittedAnswerDto?
+    ): Boolean {
+        if (answer == null) return false
+        return when (question.type) {
+            QuestionType.SINGLE_CHOICE,
+            QuestionType.MULTIPLE_CHOICE -> answer.selectedOptionIds.isNotEmpty()
+            QuestionType.TEXT_INPUT,
+            QuestionType.NUMBER_INPUT -> !answer.textAnswer.isNullOrBlank()
+            QuestionType.ORDERING -> answer.orderedOptionIds.isNotEmpty()
+            QuestionType.MATCHING -> question.matchingLeft.isNotEmpty() &&
+                question.matchingLeft.all { !answer.matchedPairs[it.id].isNullOrBlank() }
         }
     }
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = "susmu-pwa-v2";
+const CACHE_NAME = "susmu-pwa-v3";
 
 const PRECACHE_ASSETS = [
     "./",

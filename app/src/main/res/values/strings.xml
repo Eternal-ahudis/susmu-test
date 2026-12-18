@@ -252,6 +252,10 @@
     <string name="runner_matching_hint">Выберите соответствие</string>
     <string name="runner_check_correct">Верно</string>
     <string name="runner_check_incorrect">Неверно</string>
+    <string name="runner_warning_title">Внимание</string>
+    <string name="runner_answer_required">Сначала нужно ответить на вопрос</string>
+    <string name="runner_easter_egg_warning">Пошёл нахуй, крестьянин кривозубый</string>
+    <string name="action_ok">Понятно</string>
     <string name="runner_reference_answer">Правильный ответ: %1$s</string>
     <string name="runner_exit_confirm_title">Выйти из экзамена?</string>
     <string name="runner_exit_confirm_message">Текущие ответы будут отправлены преподавателю.</string>

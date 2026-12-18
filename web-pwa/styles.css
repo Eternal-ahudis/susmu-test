@@ -688,6 +688,12 @@ html, body {
     border-color: var(--error);
 }
 
+.feedback-box.is-warning {
+    background-color: var(--warning-bg);
+    border-color: var(--warning);
+    color: var(--text);
+}
+
 .feedback-title {
     font-size: 16px;
     font-weight: 700;
@@ -855,4 +861,29 @@ html, body {
     border-radius: 12px;
     background-color: var(--surface);
     object-fit: contain;
+}
+
+@media (max-width: 480px) {
+    .page-main {
+        padding: 14px 12px calc(24px + env(safe-area-inset-bottom, 0px)) 12px;
+    }
+
+    .card {
+        padding: 16px;
+    }
+}
+
+@media (min-width: 700px) {
+    .brand-header-inner,
+    .page-main {
+        max-width: 780px;
+    }
+
+    .modal-card {
+        max-width: 460px;
+    }
+
+    .question-media-img {
+        max-height: 300px;
+    }
 }
