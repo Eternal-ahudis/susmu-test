@@ -70,13 +70,13 @@ fun SusmuBrandHeader(
             ) {
                 // Охранное поле вокруг монохромного знака строго соблюдается отступами
                 Box(
-                    modifier = Modifier.padding(10.dp),
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.ic_susmu_logo),
                         contentDescription = stringResource(R.string.university_short_name),
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.size(44.dp)
                     )
                 }
 
