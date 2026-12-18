@@ -38,3 +38,10 @@ Thumbs.db
 
 # Large brandbook PDF (>100 MB GitHub limit)
 2023 Brendbuk_YuUGMU_okonch.pdf
+
+# Reverse engineering & legacy test samples (never publish)
+Mtf2Xml.exe
+*.mtf
+/*.xml
+.tmp_re/
+Native port (non realese)/

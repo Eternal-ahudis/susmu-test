@@ -20,6 +20,7 @@ import ru.susmu.test.core.storage.importer.HeuristicTextTestParser
 import ru.susmu.test.core.storage.importer.JsonTestImporter
 import ru.susmu.test.core.storage.importer.MoodleXmlImporter
 import ru.susmu.test.core.storage.importer.MtestImporter
+import ru.susmu.test.core.storage.importer.MtfImporter
 import ru.susmu.test.core.storage.importer.NoOpAiFallbackTestParser
 import ru.susmu.test.core.storage.importer.PdfTestImporter
 import ru.susmu.test.core.storage.importer.TxtTestImporter
@@ -66,6 +67,7 @@ val storageModule = module {
     single<AiFallbackTestParser> { NoOpAiFallbackTestParser() }
     single { HeuristicTextTestParser(aiFallbackParser = get()) }
     single { MtestImporter(archiveManager = get(), validator = get()) }
+    single { MtfImporter(validator = get()) }
     single { JsonTestImporter(json = get(), validator = get()) }
     single { MoodleXmlImporter(validator = get()) }
     single { CsvTestImporter(validator = get()) }
@@ -77,6 +79,7 @@ val storageModule = module {
         UniversalTestImporter(
             importers = listOf(
                 get<MtestImporter>(),
+                get<MtfImporter>(),
                 get<JsonTestImporter>(),
                 get<MoodleXmlImporter>(),
                 get<CsvTestImporter>(),

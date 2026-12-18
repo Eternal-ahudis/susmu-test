@@ -67,6 +67,11 @@ class UniversalTestImporter(
             if (zipKind != null) return zipKind
         }
 
+        // 2.5. MyTestX 10.x binary container (.mtf)
+        if (MtfImporter.isMtfSignature(bytes)) {
+            return "mtf"
+        }
+
         // 3. Textual signatures (JSON / Moodle XML)
         val headText = EncodingDetector.decodeText(bytes.copyOfRange(0, minOf(bytes.size, 512)))
             .first
