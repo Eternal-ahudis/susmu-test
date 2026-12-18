@@ -1,6 +1,7 @@
 package ru.susmu.test.feature.editor.importpreview
 
 import android.content.Context
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -87,6 +88,7 @@ class ImportPreviewViewModel(
                     )
                 }
             }.onFailure { err ->
+                Log.e("ImportPreviewVM", "Import failed for '${pending.fileName}' (${pending.uri})", err)
                 _uiState.update {
                     it.copy(
                         isLoading = false,

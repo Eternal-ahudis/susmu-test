@@ -2,6 +2,7 @@ package ru.susmu.test
 
 import android.content.Intent
 import android.graphics.Color as AndroidColor
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -10,6 +11,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.android.ext.android.inject
 import org.koin.androidx.compose.KoinAndroidContext
@@ -84,8 +86,16 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleIncomingIntent(incoming: Intent?) {
-        if (incoming?.action == Intent.ACTION_VIEW) {
-            val uri = incoming.data ?: return
+        val uri: Uri? = when (incoming?.action) {
+            Intent.ACTION_VIEW -> incoming.data
+            Intent.ACTION_SEND -> IntentCompat.getParcelableExtra(
+                incoming,
+                Intent.EXTRA_STREAM,
+                Uri::class.java
+            ) ?: incoming.data
+            else -> null
+        }
+        if (uri != null) {
             studentSessionHolder.setExternalMtestUri(uri)
         }
     }

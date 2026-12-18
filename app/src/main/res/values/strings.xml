@@ -225,6 +225,8 @@
     <string name="student_recent_tests_title">Недавние тесты для самоподготовки</string>
     <string name="student_recent_tests_empty">Откройте файл теста, чтобы тренироваться дома без ограничений</string>
     <string name="student_import_error">Не удалось открыть выбранный файл</string>
+    <string name="student_import_password_error">Файл защищён паролем и не может быть открыт</string>
+    <string name="student_import_empty_error">В файле не найдено готовых вопросов</string>
 
     <string name="join_screen_title">Подключение к экзамену</string>
     <string name="join_scan_qr_button">Сканировать QR</string>

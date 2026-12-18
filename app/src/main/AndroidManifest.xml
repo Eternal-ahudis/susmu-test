@@ -47,6 +47,29 @@
                 <data android:host="*" />
                 <data android:mimeType="*/*" />
                 <data android:pathPattern=".*\\.mtest" />
+                <data android:pathPattern=".*\\..*\\.mtest" />
+                <data android:pathPattern=".*\\..*\\..*\\.mtest" />
+                <data android:pathPattern=".*\\.mtf" />
+                <data android:pathPattern=".*\\..*\\.mtf" />
+                <data android:pathPattern=".*\\..*\\..*\\.mtf" />
+                <data android:pathPattern=".*\\.MTF" />
+                <data android:pathPattern=".*\\..*\\.MTF" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:pathPattern=".*\\.mtest" />
+                <data android:pathPattern=".*\\..*\\.mtest" />
+                <data android:pathPattern=".*\\..*\\..*\\.mtest" />
+                <data android:pathPattern=".*\\.mtf" />
+                <data android:pathPattern=".*\\..*\\.mtf" />
+                <data android:pathPattern=".*\\..*\\..*\\.mtf" />
+                <data android:pathPattern=".*\\.MTF" />
+                <data android:pathPattern=".*\\..*\\.MTF" />
             </intent-filter>
 
             <intent-filter>
@@ -54,9 +77,13 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="content" />
-                <data android:scheme="file" />
                 <data android:mimeType="application/octet-stream" />
-                <data android:pathPattern=".*\\.mtest" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/octet-stream" />
             </intent-filter>
         </activity>
 

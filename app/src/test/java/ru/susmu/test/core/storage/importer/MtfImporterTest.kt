@@ -1,13 +1,17 @@
 package ru.susmu.test.core.storage.importer
 
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import ru.susmu.test.core.engine.QuestionValidator
 import ru.susmu.test.core.model.QuestionType
+import ru.susmu.test.core.storage.MtestArchiveManager
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -256,5 +260,58 @@ class MtfImporterTest {
         )
         assertEquals("Без расширения", report.test.title)
         assertEquals(6, report.validCount)
+    }
+
+    @Test
+    fun `imports real local sample mtf if present`(@TempDir tempDir: File) = runTest {
+        val candidates = listOf(
+            File("../Native port (non realese)/Test_100_Lech_fak_dlya_on-line_uchebny.mtf"),
+            File("Native port (non realese)/Test_100_Lech_fak_dlya_on-line_uchebny.mtf")
+        )
+        val sampleFile = candidates.firstOrNull { it.isFile }
+        assumeTrue(sampleFile != null, "Локальный тестовый .mtf отсутствует (OK для CI)")
+
+        val validator = QuestionValidator()
+        val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+        val universal = UniversalTestImporter(
+            importers = listOf(
+                MtestImporter(MtestArchiveManager(json), validator),
+                MtfImporter(validator),
+                JsonTestImporter(json, validator),
+                MoodleXmlImporter(validator),
+                CsvTestImporter(validator),
+                DocxTestImporter(validator = validator),
+                PdfTestImporter(validator = validator),
+                TxtTestImporter(validator = validator)
+            ),
+            validator = validator
+        )
+
+        // 1. Импорт с оригинальным именем файла
+        val report = sampleFile!!.inputStream().use { input ->
+            universal.import(
+                inputStream = input,
+                fileName = sampleFile.name,
+                mediaDir = File(tempDir, "media1")
+            )
+        }
+        assertEquals(100, report.totalParsed)
+        assertEquals(100, report.validCount)
+        assertEquals(0, report.invalidCount)
+        assertEquals(91, report.test.settings.gradeScale.grade5MinPercent)
+        assertEquals(81, report.test.settings.gradeScale.grade4MinPercent)
+        assertEquals(71, report.test.settings.gradeScale.grade3MinPercent)
+        assertTrue(report.test.questions.all { it.text.isNotBlank() && it.options.size >= 2 })
+
+        // 2. Импорт без расширения (как бывает из content:// URI мессенджеров на Android)
+        val opaqueReport = sampleFile.inputStream().use { input ->
+            universal.import(
+                inputStream = input,
+                fileName = "document",
+                mediaDir = File(tempDir, "media2")
+            )
+        }
+        assertEquals(100, opaqueReport.totalParsed)
+        assertEquals(100, opaqueReport.validCount)
     }
 }

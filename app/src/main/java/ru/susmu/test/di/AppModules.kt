@@ -86,7 +86,7 @@ val featureModule = module {
         StudentHomeViewModel(
             context = androidContext(),
             testRepository = get(),
-            archiveManager = get(),
+            universalImporter = get(),
             mediaStorage = get(),
             questionValidator = get(),
             sessionHolder = get()
