@@ -28,13 +28,18 @@
     <string name="status_review">Проверить</string>
 
     <!-- Экран выбора роли -->
-    <string name="role_selection_title">Тестирование в аудитории</string>
-    <string name="role_selection_subtitle">Выберите режим работы на этом устройстве</string>
+    <string name="header_subtitle_testing">Система тестирования</string>
+    <string name="role_choose_mode">Выберите режим</string>
     <string name="role_student_title">Я студент</string>
-    <string name="role_student_desc">Пройдите тест на занятии со своего телефона или планшета</string>
+    <string name="role_student_desc">Экзамены в аудитории и самоподготовка</string>
     <string name="role_teacher_title">Я преподаватель</string>
-    <string name="role_teacher_desc">Проводите тестирование в аудитории и проверяйте результаты</string>
-    <string name="role_teacher_pin_hint">Вход защищён PIN-кодом</string>
+    <string name="role_teacher_desc">Редактор тестов, проведение экзаменов и ведомости</string>
+    <string name="role_teacher_pin_badge">PIN-код</string>
+    <string name="role_action_proceed">Перейти</string>
+    <string name="role_action_by_pin">По PIN-коду</string>
+    <string name="theme_mode_light">Светлая тема</string>
+    <string name="theme_mode_dark">Тёмная тема</string>
+    <string name="theme_mode_system">Системная тема</string>
 
     <!-- Диалог PIN-кода преподавателя -->
     <string name="pin_setup_title">Задайте PIN-код</string>

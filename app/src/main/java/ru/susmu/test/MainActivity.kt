@@ -1,12 +1,20 @@
 package ru.susmu.test
 
 import android.content.Intent
+import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.android.ext.android.inject
 import org.koin.androidx.compose.KoinAndroidContext
+import ru.susmu.test.core.storage.AppThemeMode
+import ru.susmu.test.core.storage.ThemePreferenceStore
 import ru.susmu.test.core.ui.theme.SusmuTheme
 import ru.susmu.test.feature.student.ActiveStudentSessionHolder
 import ru.susmu.test.feature.student.security.ExamSecurityManager
@@ -16,6 +24,7 @@ class MainActivity : ComponentActivity() {
 
     private val examSecurityManager: ExamSecurityManager by inject()
     private val studentSessionHolder: ActiveStudentSessionHolder by inject()
+    private val themePreferenceStore: ThemePreferenceStore by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -23,7 +32,30 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             KoinAndroidContext {
-                SusmuTheme {
+                val themeMode by themePreferenceStore.themeMode.collectAsStateWithLifecycle()
+                val systemDark = isSystemInDarkTheme()
+                val darkTheme = when (themeMode) {
+                    AppThemeMode.SYSTEM -> systemDark
+                    AppThemeMode.LIGHT -> false
+                    AppThemeMode.DARK -> true
+                }
+
+                DisposableEffect(darkTheme) {
+                    val statusStyle = if (darkTheme) {
+                        SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+                    }
+                    val navStyle = if (darkTheme) {
+                        SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+                    }
+                    enableEdgeToEdge(statusBarStyle = statusStyle, navigationBarStyle = navStyle)
+                    onDispose {}
+                }
+
+                SusmuTheme(darkTheme = darkTheme) {
                     SusmuNavGraph()
                 }
             }

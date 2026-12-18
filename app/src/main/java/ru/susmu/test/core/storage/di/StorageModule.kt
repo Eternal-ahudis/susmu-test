@@ -6,7 +6,9 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 import ru.susmu.test.core.storage.MtestArchiveManager
 import ru.susmu.test.core.storage.SharedPreferencesTeacherPinStore
+import ru.susmu.test.core.storage.SharedPreferencesThemePreferenceStore
 import ru.susmu.test.core.storage.TeacherPinStore
+import ru.susmu.test.core.storage.ThemePreferenceStore
 import ru.susmu.test.core.storage.TestMediaStorage
 import ru.susmu.test.core.storage.db.SusmuDatabase
 import ru.susmu.test.core.storage.exporter.MoodleXmlExporter
@@ -58,6 +60,7 @@ val storageModule = module {
     single { MtestArchiveManager(json = get()) }
     single { TestMediaStorage(context = androidContext()) }
     single<TeacherPinStore> { SharedPreferencesTeacherPinStore(context = androidContext()) }
+    single<ThemePreferenceStore> { SharedPreferencesThemePreferenceStore(context = androidContext()) }
 
     // Конвейер импорта и парсеры
     single<AiFallbackTestParser> { NoOpAiFallbackTestParser() }
